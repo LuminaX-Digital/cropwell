@@ -11,7 +11,10 @@
 - NOT yet verified by hand (computer use was held by another session): live mouse interaction in the overlay
   (cursor hide, key focus across screens), scrolling capture end-to-end incl. Auto-Scroll, shortcut recorder, drag-out.
 
+## 2026-12-19 – public repo
+- Public repo https://github.com/LuminaX-Digital/cropwell created on the founder's OK; local checkout
+  `~/Documents/Builds/cropwell` (moved out of the misc repo, like PSParty).
+
 ## Open
 - Hand-test the items above; then notarize (notary profile like Knurl's) and publish a GitHub release.
-- Public repo `LuminaX-Digital/cropwell` not created yet (founder decides); About tab already links to it.
 - Possible extras: screen recording/GIF, cloud upload (deliberately left out: local-only), Homebrew cask.
