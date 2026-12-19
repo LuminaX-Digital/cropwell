@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-const VERSION = "1.2.0"
+const VERSION = "1.3.0"
 const HOST = "cropwell.luminaxdigital.com"
 const URL_ = `https://${HOST}`
 const REPO = "https://github.com/LuminaX-Digital/cropwell"
@@ -32,7 +32,8 @@ const apple = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c
 const gh = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>`
 
 // ---------- Copy ----------
-import { PRO, PRO_T, proPage, legalTexts } from "./pro.mjs"
+import { PRO, PRO_T, legalTexts } from "./pro.mjs"
+import { homePage, proLanding } from "./saas.mjs"
 
 const T = {
   en: {
@@ -208,19 +209,22 @@ ${hreflang ? hreflang.map(([l, p]) => `<link rel="alternate" hreflang="${l}" hre
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/saas.css">
+<script src="/app.js" defer></script>
 </head>
 <body>`
 
 const nav = (t, home) => {
-  const p = home ? "" : t.path
+  const root = t.lang === "de" ? "/de/" : "/"
+  const p = home ? "" : root
   return `<nav aria-label="Main"><div class="wrap">
-<a class="brand" href="${t.path}"><img src="/img/icon.png" alt="" width="30" height="30">Cropwell</a>
+<a class="brand" href="${root}"><img src="/img/icon.png" alt="" width="30" height="30">Cropwell</a>
 <ul>
 <li class="hide-s"><a href="${p}#features">${t.nav[0]}</a></li>
 <li class="hide-s"><a href="${p}#recording">${t.nav[1]}</a></li>
 <li class="hide-s"><a href="${p}#privacy">${t.nav[2]}</a></li>
 <li class="hide-s"><a href="${p}#open-source">${t.nav[3]}</a></li>
-<li><a href="${t.lang === "de" ? "/de/pro/" : "/pro/"}">Pro</a></li>
+<li><a class="nav-cta" href="${t.lang === "de" ? "/de/pro/" : "/pro/"}">Pro</a></li>
 <li><a href="${t.other && !home ? t.other : home ? t.other : t.path === "/" ? "/de/" : "/"}" lang="${t.lang === "en" ? "de" : "en"}">${t.otherLabel}</a></li>
 </ul></div></nav>`
 }
@@ -233,116 +237,8 @@ const footer = (t) => `<footer><div class="wrap">
 </html>
 `
 
-const buttons = (t) => `<div class="btns">
-<a class="btn primary" href="${DMG}">${apple}${t.dl}</a>
-<a class="btn" href="${REPO}">${gh}${t.src}</a>
-</div>`
+// Landing pages: see saas.mjs
 
-// ---------- Landing page ----------
-const page = (t) => `${head(t, { title: t.title, desc: t.desc, path: t.path })}
-${nav(t, true)}
-<main>
-<header class="hero"><div class="wrap">
-<img class="icon" src="/img/icon.png" alt="Cropwell app icon" width="96" height="96">
-<h1>${t.h1}</h1>
-<p class="lead">${t.lead}</p>
-${buttons(t)}
-<p class="small">${t.req}</p>
-<img class="shot" src="/img/hero.jpg" width="2688" height="1808" alt="${esc(t.alt)}" fetchpriority="high">
-</div></header>
-
-<section class="band" id="features"><div class="wrap">
-<div class="head"><h2>${t.capH}</h2><p class="lead">${t.capP}</p></div>
-<div class="modes">
-${t.modes.map(([n, k, d]) => `<div class="mode"><h3>${n}</h3>${k ? `<kbd>${k}</kbd>` : "<span></span>"}<p>${d}</p></div>`).join("\n")}
-</div>
-</div></section>
-
-<section class="band soft"><div class="wrap split">
-<div class="text">
-<h2>${t.edH}</h2>
-<p class="lead">${t.edP}</p>
-<ul class="ticks">${t.edList.map((l) => `<li>${l}</li>`).join("")}</ul>
-<div class="chips">${t.tools.map((x) => `<span>${x}</span>`).join("")}</div>
-</div>
-<img class="frame" src="/img/annotated.jpg" width="2400" height="1520" alt="${esc(t.edAlt)}" loading="lazy">
-</div></section>
-
-<section class="band"><div class="wrap split flip">
-<div class="text">
-<h2>${t.rdH}</h2>
-<p class="lead">${t.rdP}</p>
-</div>
-<div class="ba">
-<figure><img src="/img/redact-before.png" width="1520" height="600" alt="${esc(t.rdAlt1)}" loading="lazy"><figcaption>${t.before}</figcaption></figure>
-<figure><img src="/img/redact-after.png" width="1520" height="600" alt="${esc(t.rdAlt2)}" loading="lazy"><figcaption>${t.after}</figcaption></figure>
-</div>
-</div></section>
-
-<section class="band soft"><div class="wrap split">
-<div class="text">
-<h2>${t.bgH}</h2>
-<p class="lead">${t.bgP}</p>
-<div class="chips">${t.sizes.map((x) => `<span>${x}</span>`).join("")}</div>
-</div>
-<img class="frame sq" src="/img/square.jpg" width="1600" height="1600" alt="${esc(t.bgAlt)}" loading="lazy">
-</div></section>
-
-<section class="band" id="recording"><div class="wrap split flip">
-<div class="text">
-<h2>${t.recH}</h2>
-<p class="lead">${t.recP}</p>
-<ul class="ticks">${t.recList.map((l) => `<li>${l}</li>`).join("")}</ul>
-</div>
-<img class="plain" src="/img/settings-recording.png" width="780" height="618" alt="${esc(t.recAlt)}" loading="lazy">
-</div></section>
-
-<section class="band soft"><div class="wrap split">
-<div class="text">
-<h2>${t.setH}</h2>
-<p class="lead">${t.setP}</p>
-</div>
-<img class="plain" src="/img/settings-shortcuts.png" width="780" height="618" alt="${esc(t.setAlt)}" loading="lazy">
-</div></section>
-
-<section class="band" id="privacy"><div class="wrap">
-<div class="head"><h2>${t.prH}</h2><p class="lead">${t.prP}</p></div>
-<div class="perm">
-${t.perms.map(([tag, cls, name, d]) => `<div><span class="tag ${cls}">${tag}</span><h3>${name}</h3><p>${d}</p></div>`).join("\n")}
-</div>
-<p class="small gap">${t.permNote}</p>
-</div></section>
-
-<section class="band soft" id="open-source"><div class="wrap">
-<div class="head"><h2>${t.osH}</h2><p class="lead">${t.osP}</p></div>
-<div class="facts">${t.facts.map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join("")}</div>
-<h3 class="gap-l">${t.build}</h3>
-<pre><code>git clone ${REPO}.git
-cd cropwell
-swift test
-./scripts/build.sh ${VERSION} --install</code></pre>
-</div></section>
-
-<section class="band" id="pro"><div class="wrap split">
-<div class="text">
-<h2>${t.proH}</h2>
-<p class="lead">${t.proP}</p>
-<div class="btns"><a class="btn" href="${t.lang === "de" ? "/de/pro/" : "/pro/"}">${t.proBtn}</a></div>
-</div>
-<img class="frame" src="/img/pro-mockup.jpg" width="1800" height="1106" alt="${esc(t.lang === "de" ? "Beispielseite im Browser-Rahmen mit Logo-Wasserzeichen" : "Sample page in a browser frame with a logo watermark")}" loading="lazy">
-</div></section>
-
-<section class="band cta"><div class="wrap">
-<img class="icon" src="/img/icon.png" alt="" width="80" height="80" loading="lazy">
-<h2>${t.ctaH}</h2>
-<p class="lead">${t.ctaP}</p>
-${buttons(t)}
-<p class="small gap">${t.req}</p>
-</div></section>
-</main>
-${footer(t)}`
-
-// ---------- Legal (German, binding; short English summary) ----------
 const mail = `<a href="mailto:${OWNER.email}">${OWNER.email}</a>`
 const date = UPDATED.split("-").reverse().join(".")
 
@@ -422,8 +318,9 @@ ${body}
 ${footer(t)}`
 }
 
-write("", page(T.en))
-write("de", page(T.de))
+const ctx = { head, nav, footer, DMG, REPO, VERSION, esc, apple, gh }
+write("", homePage(T.en, ctx))
+write("de", homePage(T.de, ctx))
 write("impressum", legal("Impressum", imprint, "/impressum/"))
 write("datenschutz", legal("Datenschutz", privacy, "/datenschutz/"))
 const LT = legalTexts({ OWNER, HOST, UPDATED })
@@ -432,9 +329,8 @@ write("widerrufsbelehrung", legal("Widerrufsbelehrung", LT.withdrawInfo, "/wider
 write("widerruf", legal("Vertrag widerrufen", LT.withdrawForm, "/widerruf/"))
 write("widerruf/danke", legal("Widerruf eingegangen", LT.withdrawThanks, "/widerruf/danke/"))
 write("widerruf/fehler", legal("Widerruf nicht gesendet", LT.withdrawError, "/widerruf/fehler/"))
-const proCtx = { head, nav, footer, DMG, esc }
-write("pro", proPage({ ...T.en, ...PRO_T.en }, proCtx))
-write("de/pro", proPage({ ...T.de, ...PRO_T.de }, proCtx))
+write("pro", proLanding({ ...T.en, ...PRO_T.en }, ctx))
+write("de/pro", proLanding({ ...T.de, ...PRO_T.de }, ctx))
 write("pro/thanks", `${head(T.en, { title: PRO_T.en.thanksTitle, desc: "Thank you for buying Cropwell Pro.", path: "/pro/thanks/", alternates: false })}
 ${nav({ ...T.en, other: "/de/pro/" }, false)}
 <main class="band hero"><div class="wrap">${PRO_T.en.thanks}<p lang="de" class="small gap">Danke! Dein Lizenzschlüssel kommt per E-Mail von Dodo Payments. In Cropwell unter <b>Einstellungen › Cropwell Pro</b> einfügen. Ein Schlüssel gilt für 2 Macs.</p><div class="btns center"><a class="btn primary" href="${DMG}">${T.en.dl}</a></div></div></main>

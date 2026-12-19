@@ -48,6 +48,14 @@
   CSP form-action allows apps.luminaxdigital.com.
 - Release 1.2.0 (official build with Pro, notarized) on GitHub.
 
+## 2026-12-19 – SaaS-style website + welcome tour (1.3.0)
+- Founder rule: every app landing page looks like a modern SaaS page (icons, animations, live demo effects).
+  Home + Pro pages now come from `website/saas.mjs` (+ `public/saas.css`, `public/app.js` for scroll reveals; CSP
+  script-src 'self'). The hero demo is pure CSS (10 s loop on the synthetic "Shipyard" app); reduced motion shows end state.
+- `Sources/Cropwell/Onboarding.swift`: first-run tour (welcome → screen access → first screenshot → confetti + tips).
+  Skipped for users with history (updates). Menu bar: "Welcome Tour…". Test flags: `--tour`, `--tour-confetti`.
+- Cropwell Pro card on apps.luminaxdigital.com (luminax-apps-site 7020b02).
+
 ## Open
 - Hand-test Pro: guide recording with real clicks, camera bubble, microphone, Translation language download, iCloud library,
   a real Dodo checkout (live) end to end.

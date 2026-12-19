@@ -20,6 +20,8 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/saas.css">
+<script src="/app.js" defer></script>
 </head>
 <body>
 <nav aria-label="Main"><div class="wrap">
@@ -29,121 +31,112 @@
 <li class="hide-s"><a href="#recording">Video</a></li>
 <li class="hide-s"><a href="#privacy">Datenschutz</a></li>
 <li class="hide-s"><a href="#open-source">Open Source</a></li>
-<li><a href="/de/pro/">Pro</a></li>
+<li><a class="nav-cta" href="/de/pro/">Pro</a></li>
 <li><a href="/" lang="en">English</a></li>
 </ul></div></nav>
 <main>
-<header class="hero"><div class="wrap">
-<img class="icon" src="/img/icon.png" alt="Cropwell app icon" width="96" height="96">
-<h1>Screenshots für den Mac, alles schon eingebaut.</h1>
-<p class="lead">Nimm jeden Teil des Bildschirms auf, markiere ihn, verberge Privates und teile ihn in Sekunden. Kostenlos, Open Source, und nichts verlässt deinen Mac.</p>
-<div class="btns">
-<a class="btn primary" href="https://github.com/LuminaX-Digital/cropwell/releases/download/v1.2.0/Cropwell-1.2.0.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.34-1.8-1.42-.15-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.25.88-1.29 1.25-2.54 1.27-2.6-.03-.01-2.44-.94-2.47-3.71zM14.08 5.84c.64-.78 1.07-1.86.95-2.94-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.78-.97 2.83 1.03.08 2.07-.52 2.71-1.27z"/></svg>Für Mac laden</a>
-<a class="btn" href="https://github.com/LuminaX-Digital/cropwell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Auf GitHub ansehen</a>
+<header class="s-hero"><div class="glow-bg" aria-hidden="true"></div><div class="wrap">
+<a class="eyebrow-pill rise r1" href="/de/pro/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg><span>Neu in 1.2: Cropwell Pro</span><b>→</b></a>
+<h1 class="rise r2"><span>Screenshots für den Mac,</span> <span class="grad">alles schon eingebaut.</span></h1>
+<p class="lead rise r3">Nimm jeden Teil des Bildschirms auf, markiere ihn, verberge Privates und teile ihn in Sekunden. Kostenlos, Open Source, und nichts verlässt deinen Mac.</p>
+<div class="btns center rise r4"><a class="btn primary glow" href="https://github.com/LuminaX-Digital/cropwell/releases/download/v1.3.0/Cropwell-1.3.0.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.34-1.8-1.42-.15-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.25.88-1.29 1.25-2.54 1.27-2.6-.03-.01-2.44-.94-2.47-3.71zM14.08 5.84c.64-.78 1.07-1.86.95-2.94-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.78-.97 2.83 1.03.08 2.07-.52 2.71-1.27z"/></svg>Für Mac laden</a><a class="btn" href="https://github.com/LuminaX-Digital/cropwell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Auf GitHub ansehen</a></div>
+<p class="small rise r4">Version 1.3.0 · ab macOS 14 · Apple Silicon und Intel · 4 MB</p>
+<div class="stage" role="img" aria-label="Animation: Cropwell wählt einen Bereich einer Beispiel-App, macht einen Screenshot, setzt Pfeil und Nummern, verpixelt eine E-Mail-Adresse und kopiert das Ergebnis">
+<div class="desk">
+  <div class="menubar"><span class="mb-apple"></span><b>Shipyard</b><span>File</span><span>Edit</span><span>View</span><i class="mb-crop"></i><span class="mb-time">9:41</span></div>
+  <div class="win">
+    <div class="win-bar"><i></i><i></i><i></i><span>shipyard.app/releases</span></div>
+    <div class="win-body">
+      <aside><b>Shipyard</b><span class="on">Releases</span><span>Tickets</span><span>Team</span><span>Settings</span></aside>
+      <section>
+        <div class="row"><h4>Release 2.4 is ready</h4><span class="pill">Publish</span></div>
+        <div class="cards"><div><small>Downloads</small><b>48,210</b></div><div><small>Crash-free</small><b>99.2%</b></div><div><small>Rating</small><b>4.8</b></div></div>
+        <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="line">Reviewed by <span class="name">Anna Schmidt</span></p>
+        <p class="line">Contact: <span class="mail">release@shipyard.example</span></p>
+      </section>
+    </div>
+  </div>
+  <div class="sel"><span class="dim">1240 × 620</span></div>
+  <div class="flash"></div>
+  <svg class="anno" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path class="an-arrow" d="M70 44 C62 40 58 30 60 20"/><path class="an-head" d="M56.5 23.5 60 19.5 63 24"/></svg>
+  <span class="badge b1">1</span><span class="badge b2">2</span>
+  <div class="preview"><div class="pv-img"></div><div class="pv-btns"><span>Copy</span><span>Save</span></div></div>
+  <div class="toast"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>In die Zwischenablage kopiert</div>
+  
+  <svg class="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z"/></svg>
 </div>
-<p class="small">Version 1.2.0 · ab macOS 14 · Apple Silicon und Intel · 4 MB</p>
-<img class="shot" src="/img/hero.jpg" width="2688" height="1808" alt="Cropwell-Editor: ein Beispiel-Dashboard mit Pfeil, Rahmen, nummerierten Schritten, Textmarker, Unschärfe und Lupe auf blaugrünem Hintergrund" fetchpriority="high">
+</div>
+<ul class="stats"><li class="reveal"><b>9</b><span>Aufnahmearten</span></li><li class="reveal"><b>15</b><span>Werkzeuge im Editor</span></li><li class="reveal"><b>0 Bytes</b><span>sendet die kostenlose App</span></li><li class="reveal"><b>MIT</b><span>Open Source</span></li></ul>
 </div></header>
 
 <section class="band" id="features"><div class="wrap">
-<div class="head"><h2>Jede Art von Aufnahme</h2><p class="lead">Jeder Modus hat einen eigenen globalen Kurzbefehl, alle sind änderbar. Der Rest steckt im Menüleistensymbol.</p></div>
-<div class="modes">
-<div class="mode"><h3>Bereich</h3><kbd>⇧⌘2</kbd><p>Der Bildschirm friert ein, eine Pixel-Lupe zeigt Farbe und Position. Shift für ein Quadrat, Option vom Mittelpunkt aus, Leertaste verschiebt die Auswahl.</p></div>
-<div class="mode"><h3>Fenster</h3><kbd>⇧⌘6</kbd><p>Klick auf ein Fenster nimmt nur dieses auf, mit runden Ecken und Schatten, auch wenn etwas davor liegt.</p></div>
-<div class="mode"><h3>Ganzer Bildschirm</h3><kbd>⇧⌘1</kbd><p>Der Bildschirm, auf dem die Maus ist.</p></div>
-<div class="mode"><h3>Scrollend</h3><kbd>⇧⌘7</kbd><p>Bereich wählen und scrollen, oder Auto-Scroll scrollt selbst. Cropwell setzt ein langes Bild zusammen und behält feste Kopfzeilen nur einmal.</p></div>
-<div class="mode"><h3>Text (OCR)</h3><kbd>⇧⌘8</kbd><p>Etwas auswählen, und der Text liegt in der Zwischenablage. QR-Codes werden mitgelesen.</p></div>
-<div class="mode"><h3>Farbpipette</h3><kbd>⇧⌘9</kbd><p>Pixel anklicken und als HEX, RGB oder HSL kopieren.</p></div>
-<div class="mode"><h3>Lineal</h3><kbd>⇧⌘0</kbd><p>Zeigt die Größe dessen, was unter dem Mauszeiger liegt; Ziehen misst einen Rahmen.</p></div>
-<div class="mode"><h3>Bildschirmvideo</h3><kbd>⌥⇧⌘R</kbd><p>Bereich oder ganzen Bildschirm als MP4 aufnehmen, danach als GIF sichern.</p></div>
-<div class="mode"><h3>Anheften, Timer, Wiederholen</h3><span></span><p>Aufnahme über allen Fenstern schweben lassen, 3, 5 oder 10 Sekunden warten oder den letzten Bereich erneut aufnehmen.</p></div>
+<div class="s-head reveal"><span class="eyebrow">Aufnehmen</span><h2>Jede Art von Aufnahme, jede mit eigenem Kürzel</h2><p class="lead">Jeder Modus hat einen eigenen globalen Kurzbefehl, alle sind änderbar.</p></div>
+<div class="grid3">
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></span><h3>Bereich <kbd>⇧⌘2</kbd></h3><p>Eingefrorener Bildschirm, Pixel-Lupe, Shift für Quadrate.</p></div>
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M6.5 7h.01M9 7h.01"/></svg></span><h3>Fenster <kbd>⇧⌘6</kbd></h3><p>Ein Fenster mit Ecken und Schatten, auch wenn etwas davor liegt.</p></div>
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><h3>Ganzer Bildschirm <kbd>⇧⌘1</kbd></h3><p>Der Bildschirm, auf dem die Maus ist.</p></div>
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v6M9.5 10.5 12 13l2.5-2.5"/></svg></span><h3>Scrollend <kbd>⇧⌘7</kbd></h3><p>Lange Seiten als ein Bild, Auto-Scroll inklusive.</p></div>
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg></span><h3>Text (OCR) <kbd>⇧⌘8</kbd></h3><p>Etwas auswählen, der Text liegt in der Zwischenablage. Auch QR-Codes.</p></div>
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><h3>Farbpipette <kbd>⇧⌘9</kbd></h3><p>Jedes Pixel als HEX, RGB oder HSL kopieren.</p></div>
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 14-14 4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg></span><h3>Lineal <kbd>⇧⌘0</kbd></h3><p>Messen, was unter dem Mauszeiger liegt, oder einen Rahmen ziehen.</p></div>
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></span><h3>Bildschirmvideo <kbd>⌥⇧⌘R</kbd></h3><p>MP4 mit Klick-Ringen, per Klick als GIF.</p></div>
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/></svg></span><h3>Anheften, Timer, Wiederholen</h3><p>Aufnahme schwebend anheften, 3–10 s warten oder den letzten Bereich wiederholen.</p></div>
 </div>
 </div></section>
 
-<section class="band soft"><div class="wrap split">
-<div class="text">
-<h2>Ein Editor, der nicht im Weg steht</h2>
-<p class="lead">Nach jeder Aufnahme wartet unten rechts eine kleine Vorschau. Zieh sie in jede App oder klick sie an, um zu markieren.</p>
-<ul class="ticks"><li>Pfeile, Rahmen, Text, nummerierte Schritte und Textmarker, jeweils mit einer Taste</li><li>Unscharf machen, verpixeln oder per Spotlight hervorheben</li><li>Lupe und ein Lineal, das Pixel anzeigt</li><li>Rückgängig, Zoom, Zuschneiden, und das Ergebnis direkt in Slack oder Mail ziehen</li></ul>
-<div class="chips"><span>Pfeil</span><span>Linie</span><span>Messen</span><span>Rahmen</span><span>Ellipse</span><span>Stift</span><span>Textmarker</span><span>Text</span><span>Schritte</span><span>Unschärfe</span><span>Verpixeln</span><span>Spotlight</span><span>Lupe</span><span>Radierer</span><span>Zuschneiden</span></div>
+<section class="band soft" id="recording"><div class="wrap">
+<div class="bento">
+<figure class="bcard wide reveal"><figcaption><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M9 5h10v10"/></svg></span><h3>Ein Editor, der nicht im Weg steht</h3><p>Pfeile, Rahmen, Text, nummerierte Schritte, Textmarker, Lupe und Zuschneiden, jeweils eine Taste entfernt.</p></figcaption><div class="bimg"><img src="/img/annotated.jpg" width="2400" height="1520" alt="Das Beispiel-Dashboard mit Pfeilen, Rahmen, nummerierten Schritten und Lupe" loading="lazy"></div></figure>
+<figure class="bcard fit reveal"><figcaption><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>Privates mit einem Klick verbergen</h3><p>E-Mails, Telefonnummern, IBANs, Karten, IPs und API-Schlüssel werden auf deinem Mac gefunden und verpixelt.</p></figcaption><div class="bimg"><img src="/img/redact-after.png" width="1520" height="600" alt="Eine Beispielbestellung mit verpixelter E-Mail, Telefonnummer, IBAN und API-Schlüssel" loading="lazy"></div></figure>
+<figure class="bcard  reveal"><figcaption><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18"/><rect x="7" y="11" width="10" height="6" rx="1"/></svg></span><h3>Fertig für Posts und Folien</h3><p>Farbverläufe, Abstand, Schatten und feste Formate von 16:9 bis 4:5.</p></figcaption><div class="bimg"><img src="/img/square.jpg" width="1600" height="1600" alt="Die Aufnahme auf orangem Verlauf im quadratischen Format" loading="lazy"></div></figure>
+<figure class="bcard  reveal"><figcaption><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg></span><h3>Bildschirmvideo mit GIFs</h3><p>24–60 fps, Systemton auf Wunsch, ein Ring, wo du klickst.</p></figcaption><div class="bimg"><img src="/img/settings-recording.png" width="780" height="618" alt="Cropwell-Einstellungen, Bereich Bildschirmvideo" loading="lazy"></div></figure>
 </div>
-<img class="frame" src="/img/annotated.jpg" width="2400" height="1520" alt="Dasselbe Beispiel-Dashboard mit Markierungen, ohne Hintergrund" loading="lazy">
-</div></section>
-
-<section class="band"><div class="wrap split flip">
-<div class="text">
-<h2>Private Daten mit einem Klick verbergen</h2>
-<p class="lead">Cropwell liest den Text deiner Aufnahme auf deinem Mac und verpixelt E-Mail-Adressen, Telefonnummern, IBANs, Kartennummern, IP-Adressen und API-Schlüssel. Ein Rückgängig holt alles zurück.</p>
-</div>
-<div class="ba">
-<figure><img src="/img/redact-before.png" width="1520" height="600" alt="Eine Beispielbestellung mit E-Mail-Adresse, Telefonnummer, IBAN und API-Schlüssel im Klartext" loading="lazy"><figcaption>Vorher</figcaption></figure>
-<figure><img src="/img/redact-after.png" width="1520" height="600" alt="Dasselbe Beispiel, die vier Zeilen verpixelt; Bestellnummer und Betrag bleiben lesbar" loading="lazy"><figcaption>Nachher</figcaption></figure>
-</div>
-</div></section>
-
-<section class="band soft"><div class="wrap split">
-<div class="text">
-<h2>Bereit für Posts und Folien</h2>
-<p class="lead">Leg jede Aufnahme auf einen Verlauf mit Abstand, runden Ecken und Schatten. Wähl ein festes Format, Cropwell zentriert das Bild.</p>
-<div class="chips"><span>Auto</span><span>16:9</span><span>4:3</span><span>1:1</span><span>4:5</span><span>1.91:1</span></div>
-</div>
-<img class="frame sq" src="/img/square.jpg" width="1600" height="1600" alt="Dieselbe Aufnahme auf orangem Verlauf im quadratischen Format 1:1" loading="lazy">
-</div></section>
-
-<section class="band" id="recording"><div class="wrap split flip">
-<div class="text">
-<h2>Bildschirmvideo, auch als GIF</h2>
-<p class="lead">Zeig, wie etwas funktioniert, statt es zu beschreiben. Bereich oder ganzen Bildschirm wählen, Cropwell nimmt als MP4 auf.</p>
-<ul class="ticks"><li>24, 30 oder 60 Bilder pro Sekunde</li><li>Systemton auf Wunsch</li><li>Ein Ring, wo du klickst, damit man folgen kann</li><li>Ein Klick macht aus dem Video ein GIF in Endlosschleife</li></ul>
-</div>
-<img class="plain" src="/img/settings-recording.png" width="780" height="618" alt="Cropwell-Einstellungen, Bereich Bildschirmvideo mit Bildrate, Systemaudio und Klick-Hervorhebung" loading="lazy">
-</div></section>
-
-<section class="band soft"><div class="wrap split">
-<div class="text">
-<h2>Einstellungen wie in den Systemeinstellungen</h2>
-<p class="lead">Was nach einer Aufnahme passiert, Speicherort, PNG oder JPG, Retina-Größe, ausgeblendete Schreibtischsymbole und jeder Kurzbefehl.</p>
-</div>
-<img class="plain" src="/img/settings-shortcuts.png" width="780" height="618" alt="Cropwell-Einstellungen, Bereich Kurzbefehle mit allen Aufnahme-Kurzbefehlen" loading="lazy">
 </div></section>
 
 <section class="band" id="privacy"><div class="wrap">
-<div class="head"><h2>Privat von Grund auf</h2><p class="lead">Kein Konto, keine Analyse. Die kostenlose App hat keinen Server, mit dem sie reden könnte: Deine Aufnahmen bleiben in dem Ordner, den du wählst. Pro-Teil-Links laden nur die Datei hoch, die du teilst.</p></div>
-<div class="perm">
-<div><span class="tag ">Erforderlich</span><h3>Aufnahme von Bildschirm & Systemaudio</h3><p>macOS fragt einmal. Ohne diese Freigabe sieht Cropwell den Bildschirm nicht. Unter macOS 27.3 in Datenschutz & Sicherheit.</p></div>
-<div><span class="tag opt">Optional</span><h3>Umgehen von Schutzfunktionen für System und Apps</h3><p>Nur für Auto-Scroll bei der scrollenden Aufnahme. Wenn macOS fragt, „Schutzfunktionen des Systems umgehen“ wählen. Vor macOS 27 hieß das Bedienungshilfen.</p></div>
+<div class="s-head reveal"><span class="eyebrow">Datenschutz</span><h2>Privat von Anfang an</h2><p class="lead">Kein Konto und keine Analyse. Die kostenlose App hat keinen Server, mit dem sie reden könnte; deine Aufnahmen bleiben in dem Ordner, den du wählst.</p></div>
+<div class="grid2">
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="tag">Nötig</span><h3>Aufnahme von Bildschirm & Systemaudio</h3><p>macOS fragt einmal. Ohne diese Freigabe sieht Cropwell den Bildschirm nicht.</p></div>
+<div class="fcard reveal"><span class="fic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="tag opt">Optional</span><h3>Umgehen von Schutzfunktionen für System und Apps</h3><p>Nur für Auto-Scroll. Wenn macOS fragt, „Schutzfunktionen des Systems umgehen“ wählen.</p></div>
 </div>
-<p class="small gap">Das Einrichtungsfenster zeigt, welcher Schalter an ist, und öffnet direkt den richtigen Bereich.</p>
 </div></section>
 
-<section class="band soft" id="open-source"><div class="wrap">
-<div class="head"><h2>Open Source, MIT-Lizenz</h2><p class="lead">Lies jede Zeile, bau es selbst oder schick eine Korrektur. Versionen sind mit Developer ID signiert und von Apple notarisiert.</p></div>
-<div class="facts"><div><b>Kostenlos</b><span>Keine Testphase, kein Abo</span></div><div><b>MIT</b><span>Nutzen, ändern, weitergeben</span></div><div><b>0 Bytes</b><span>sendet die kostenlose App irgendwohin</span></div><div><b>macOS 14+</b><span>Auch macOS 27.3</span></div></div>
-<h3 class="gap-l">Selbst bauen</h3>
-<pre><code>git clone https://github.com/LuminaX-Digital/cropwell.git
-cd cropwell
-swift test
-./scripts/build.sh 1.2.0 --install</code></pre>
+<section class="band soft" id="pricing"><div class="wrap">
+<div class="s-head center reveal"><span class="eyebrow">Preise</span><h2>Für immer kostenlos. Pro, wenn du viel teilst.</h2></div>
+<div class="prices">
+<div class="price reveal"><h3>Cropwell</h3><div class="amount"><b>0 €</b><span>für immer</span></div>
+<ul class="checks"><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Alle 9 Aufnahmearten</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Editor mit 15 Werkzeugen</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Hintergründe und Formate</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Bildschirmvideo und GIF</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Texterkennung und Verbergen per Klick</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Open Source, MIT</li></ul>
+<a class="btn" href="https://github.com/LuminaX-Digital/cropwell/releases/download/v1.3.0/Cropwell-1.3.0.dmg">Kostenlos laden</a></div>
+<div class="price hot reveal"><span class="ribbon">Pro</span><h3>Cropwell Pro</h3><div class="amount"><b>24 €</b><span>einmalig · 2 Macs</span></div>
+<ul class="checks"><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Alles aus Cropwell</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Teil-Links, nach 3 Tagen gelöscht</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Videobearbeitung mit Klick-Zoom</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Schritt-für-Schritt-Anleitungen</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Mockups, Logo, Vorlagen</li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>Bibliothek, mehr Verbergen, Übersetzen, Senden an</li></ul>
+<a class="btn primary glow" href="/de/pro/">Pro ansehen</a><p class="small">14 Tage kostenlos in der App</p></div>
+</div>
 </div></section>
 
-<section class="band" id="pro"><div class="wrap split">
-<div class="text">
-<h2>Cropwell Pro</h2>
-<p class="lead">Teil-Links, die sich nach 3 Tagen selbst löschen, Videobearbeitung mit Klick-Zoom, Schritt-für-Schritt-Anleitungen, Mockups, eine durchsuchbare Bibliothek und mehr. 24 € einmalig für 2 Macs, 14 Tage kostenlos. Alles oben bleibt kostenlos.</p>
-<div class="btns"><a class="btn" href="/de/pro/">Cropwell Pro ansehen</a></div>
-</div>
-<img class="frame" src="/img/pro-mockup.jpg" width="1800" height="1106" alt="Beispielseite im Browser-Rahmen mit Logo-Wasserzeichen" loading="lazy">
+<section class="band" id="open-source"><div class="wrap split">
+<div class="reveal"><span class="eyebrow">Open source</span><h2>Open Source, MIT-Lizenz</h2><p class="lead">Lies jede Zeile, bau es selbst oder schick eine Korrektur. Versionen sind mit Developer ID signiert und von Apple notarisiert.</p>
+<div class="btns gap"><a class="btn" href="https://github.com/LuminaX-Digital/cropwell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Auf GitHub ansehen</a></div></div>
+<div class="term reveal"><div class="term-bar"><i></i><i></i><i></i><span>zsh</span></div><pre><code><span class="pr">$</span> git clone https://github.com/LuminaX-Digital/cropwell.git
+<span class="pr">$</span> cd cropwell &amp;&amp; swift test
+<span class="ok">✔ all tests passed</span>
+<span class="pr">$</span> ./scripts/build.sh 1.3.0 --install<span class="caret"></span></code></pre></div>
 </div></section>
 
-<section class="band cta"><div class="wrap">
-<img class="icon" src="/img/icon.png" alt="" width="80" height="80" loading="lazy">
-<h2>Mach bessere Screenshots.</h2>
-<p class="lead">Cropwell laden, öffnen und ⇧⌘2 drücken.</p>
-<div class="btns">
-<a class="btn primary" href="https://github.com/LuminaX-Digital/cropwell/releases/download/v1.2.0/Cropwell-1.2.0.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.34-1.8-1.42-.15-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.25.88-1.29 1.25-2.54 1.27-2.6-.03-.01-2.44-.94-2.47-3.71zM14.08 5.84c.64-.78 1.07-1.86.95-2.94-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.78-.97 2.83 1.03.08 2.07-.52 2.71-1.27z"/></svg>Für Mac laden</a>
-<a class="btn" href="https://github.com/LuminaX-Digital/cropwell"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Auf GitHub ansehen</a>
-</div>
-<p class="small gap">Version 1.2.0 · ab macOS 14 · Apple Silicon und Intel · 4 MB</p>
+<section class="band soft"><div class="wrap"><div class="faq">
+<h2 class="reveal">Fragen</h2>
+<details class="reveal"><summary>Ist Cropwell wirklich kostenlos?</summary><p>Ja. Alles auf dieser Seite oberhalb von Pro ist kostenlos, ohne Testphase, und der Quellcode liegt unter MIT-Lizenz auf GitHub.</p></details>
+<details class="reveal"><summary>Welches macOS brauche ich?</summary><p>macOS 14 Sonoma oder neuer, auch macOS 27.3, auf Apple Silicon und Intel.</p></details>
+<details class="reveal"><summary>Warum braucht es die Bildschirmaufnahme?</summary><p>macOS lässt Apps den Bildschirm nur mit dieser Freigabe sehen. Cropwell nutzt sie, wenn du eine Aufnahme startest, und lädt nichts hoch.</p></details>
+<details class="reveal"><summary>Was bringt Pro?</summary><p>Teil-Links, Videobearbeitung, Schritt-für-Schritt-Anleitungen, Mockups, eine durchsuchbare Bibliothek, mehr Verbergen, Übersetzen und Senden an. Pro ist freiwillig und kostet einmalig 24 €.</p></details>
+</div></div></section>
+
+<section class="band s-cta"><div class="glow-bg" aria-hidden="true"></div><div class="wrap">
+<img class="icon float" src="/img/icon.png" alt="" width="88" height="88" loading="lazy">
+<h2 class="reveal">Mach bessere Screenshots.</h2>
+<p class="lead reveal">Cropwell laden, öffnen und ⇧⌘2 drücken.</p>
+<div class="btns center reveal"><a class="btn primary glow" href="https://github.com/LuminaX-Digital/cropwell/releases/download/v1.3.0/Cropwell-1.3.0.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.34-1.8-1.42-.15-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.25.88-1.29 1.25-2.54 1.27-2.6-.03-.01-2.44-.94-2.47-3.71zM14.08 5.84c.64-.78 1.07-1.86.95-2.94-.92.04-2.03.61-2.69 1.38-.59.68-1.11 1.78-.97 2.83 1.03.08 2.07-.52 2.71-1.27z"/></svg>Für Mac laden</a><a class="btn" href="/de/pro/">Cropwell Pro →</a></div>
+<p class="small gap">Version 1.3.0 · ab macOS 14 · Apple Silicon und Intel · 4 MB</p>
 </div></section>
 </main>
 <footer><div class="wrap">
