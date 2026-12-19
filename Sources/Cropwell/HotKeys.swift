@@ -68,16 +68,55 @@ struct HotKeyCombo: Codable, Equatable {
         let f = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         guard f.contains(.command) || f.contains(.control) || f.contains(.option) else { return nil }
         var m: UInt32 = 0
+        if f.contains(.control) { m |= UInt32(controlKey) }
+        if f.contains(.option) { m |= UInt32(optionKey) }
+        if f.contains(.shift) { m |= UInt32(shiftKey) }
+        if f.contains(.command) { m |= UInt32(cmdKey) }
+        self.init(keyCode: UInt32(event.keyCode), modifiers: m, display: "")
+        display = label
+    }
+
+    static let hyperMask = UInt32(controlKey | optionKey | shiftKey | cmdKey)
+
+    /// ⌃⌥⇧⌘ together is the "Hyper" key (often Caps Lock remapped): shown as ✦.
+    var isHyper: Bool { modifiers & Self.hyperMask == Self.hyperMask }
+
+    /// What the shortcut looks like, always built from key code + modifiers (so ⇧ never turns 4 into $).
+    var label: String {
         var s = ""
-        if f.contains(.control) { m |= UInt32(controlKey); s += "⌃" }
-        if f.contains(.option) { m |= UInt32(optionKey); s += "⌥" }
-        if f.contains(.shift) { m |= UInt32(shiftKey); s += "⇧" }
-        if f.contains(.command) { m |= UInt32(cmdKey); s += "⌘" }
-        let special: [UInt16: String] = [49: "Space", 36: "↩", 48: "⇥", 51: "⌫", 53: "⎋", 123: "←", 124: "→", 125: "↓", 126: "↑",
+        if isHyper { s = "✦" } else {
+            if modifiers & UInt32(controlKey) != 0 { s += "⌃" }
+            if modifiers & UInt32(optionKey) != 0 { s += "⌥" }
+            if modifiers & UInt32(shiftKey) != 0 { s += "⇧" }
+            if modifiers & UInt32(cmdKey) != 0 { s += "⌘" }
+        }
+        return s + Self.keyName(keyCode)
+    }
+
+    /// The key's own character on the current keyboard layout, without any modifier (4, not $ or €).
+    static func keyName(_ keyCode: UInt32) -> String {
+        let special: [UInt32: String] = [49: "Space", 36: "↩", 48: "⇥", 51: "⌫", 53: "⎋", 123: "←", 124: "→", 125: "↓", 126: "↑",
                                          122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6", 98: "F7", 100: "F8",
-                                         101: "F9", 109: "F10", 103: "F11", 111: "F12"]
-        s += special[event.keyCode] ?? (event.charactersIgnoringModifiers ?? "?").uppercased()
-        self.init(keyCode: UInt32(event.keyCode), modifiers: m, display: s)
+                                         101: "F9", 109: "F10", 103: "F11", 111: "F12", 105: "F13", 107: "F14", 113: "F15",
+                                         115: "↖", 119: "↘", 116: "⇞", 121: "⇟", 117: "⌦", 76: "⌤"]
+        if let n = special[keyCode] { return n }
+        if let src = TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue(),
+           let ptr = TISGetInputSourceProperty(src, kTISPropertyUnicodeKeyLayoutData) {
+            let data = Unmanaged<CFData>.fromOpaque(ptr).takeUnretainedValue() as Data
+            var dead: UInt32 = 0
+            var chars = [UniChar](repeating: 0, count: 4)
+            var len = 0
+            let st = data.withUnsafeBytes { raw -> OSStatus in
+                guard let layout = raw.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return -1 }
+                return UCKeyTranslate(layout, UInt16(keyCode), UInt16(kUCKeyActionDisplay), 0, UInt32(LMGetKbdType()),
+                                      OptionBits(kUCKeyTranslateNoDeadKeysBit), &dead, chars.count, &len, &chars)
+            }
+            if st == noErr, len > 0 {
+                let str = String(utf16CodeUnits: chars, count: len).trimmingCharacters(in: .whitespacesAndNewlines)
+                if !str.isEmpty { return str.uppercased() }
+            }
+        }
+        return "#\(keyCode)"
     }
 }
 

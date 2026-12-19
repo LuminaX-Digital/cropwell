@@ -203,7 +203,7 @@ struct OnboardingView: View {
             Text(L("Press the shortcut, then drag over anything, even this window.",
                    "Drück das Kürzel und zieh einen Rahmen über irgendetwas, auch über dieses Fenster."))
                 .multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 400)
-            KeyCaps(text: Prefs.shared.hotKey(for: .area)?.display ?? "⇧⌘2")
+            KeyCaps(text: Prefs.shared.hotKey(for: .area)?.label ?? "⇧⌘2")
             Spacer()
             Button { model.capture() } label: {
                 Label(L("Capture Area Now", "Jetzt Bereich aufnehmen"), systemImage: "camera.viewfinder").frame(width: 230)
@@ -228,9 +228,9 @@ struct OnboardingView: View {
                    "Klick auf die Vorschau unten am Bildschirm, um ihn zu bearbeiten oder zu kopieren, oder zieh ihn direkt in eine App."))
                 .multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 420)
             VStack(alignment: .leading, spacing: 10) {
-                tip(Prefs.shared.hotKey(for: .scrolling)?.display ?? "⇧⌘7", L("Scrolling capture for long pages", "Scrollende Aufnahme für lange Seiten"))
-                tip(Prefs.shared.hotKey(for: .text)?.display ?? "⇧⌘8", L("Copy text from anything on screen", "Text von allem auf dem Bildschirm kopieren"))
-                tip(Prefs.shared.hotKey(for: .record)?.display ?? "⌥⇧⌘R", L("Record the screen as MP4 or GIF", "Bildschirm als MP4 oder GIF aufnehmen"))
+                tip(Prefs.shared.hotKey(for: .scrolling)?.label ?? "⇧⌘7", L("Scrolling capture for long pages", "Scrollende Aufnahme für lange Seiten"))
+                tip(Prefs.shared.hotKey(for: .text)?.label ?? "⇧⌘8", L("Copy text from anything on screen", "Text von allem auf dem Bildschirm kopieren"))
+                tip(Prefs.shared.hotKey(for: .record)?.label ?? "⌥⇧⌘R", L("Record the screen as MP4 or GIF", "Bildschirm als MP4 oder GIF aufnehmen"))
             }
             .padding(14)
             .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.05)))

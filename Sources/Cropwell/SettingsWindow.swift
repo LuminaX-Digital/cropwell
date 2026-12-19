@@ -430,9 +430,11 @@ struct ShortcutRecorder: View {
         Button {
             recording ? stop() : start()
         } label: {
-            Text(recording ? L("Press keys…", "Tasten drücken …") : (p.hotKey(for: action)?.display ?? L("None", "Keiner")))
+            Text(recording ? L("Press keys…", "Tasten drücken …") : (p.hotKey(for: action)?.label ?? L("None", "Keiner")))
                 .font(.system(.body, design: .rounded).weight(.medium))
-                .frame(minWidth: 96)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: 124)
                 .padding(.vertical, 3)
                 .foregroundStyle(taken ? .red : (recording ? Color.accentColor : .primary))
         }

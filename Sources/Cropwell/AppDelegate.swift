@@ -159,7 +159,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let keys: [UInt32: String] = [UInt32(kVK_ANSI_0): "0", UInt32(kVK_ANSI_1): "1", UInt32(kVK_ANSI_2): "2", UInt32(kVK_ANSI_3): "3",
                                       UInt32(kVK_ANSI_4): "4", UInt32(kVK_ANSI_5): "5", UInt32(kVK_ANSI_6): "6", UInt32(kVK_ANSI_7): "7",
                                       UInt32(kVK_ANSI_8): "8", UInt32(kVK_ANSI_9): "9"]
-        let ch = keys[c.keyCode] ?? (c.display.last.map { String($0).lowercased() } ?? "")
+        let ch = keys[c.keyCode] ?? HotKeyCombo.keyName(c.keyCode).lowercased()
         guard ch.count == 1 else { return }
         item.keyEquivalent = ch
         var m: NSEvent.ModifierFlags = []
