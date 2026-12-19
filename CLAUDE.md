@@ -31,5 +31,7 @@ an editor/settings window is open (`AppActivation`).
 - Product pictures come from the app itself, rendered at 2x from a made-up sample page (never from a real screen):
   `open -W --env CROPWELL_MARKETING=<dir> /Applications/Cropwell.app` (see `Sources/Cropwell/Marketing.swift`),
   then compress into `website/public/img/` (sips, JPEG 82).
-- Deploy pattern ready (Dockerfile + nginx.conf with strict CSP, like knurl-site). Planned host:
-  cropwell.luminaxdigital.com on Coolify. Not deployed yet.
+- Live at https://cropwell.luminaxdigital.com: Coolify app `cropwell-site` (UUID in `website/.coolify-app`, project
+  "LuminaX Websites", GitHub app source, Dockerfile in `website/`, watch path `website/**`), so a push to `main` that
+  touches `website/` redeploys. Cloudflare A `cropwell` → 169.58.117.132, proxy on.
+- Rebuild `website/public` (node website/build.mjs) and commit it: the Dockerfile only copies, it does not build.

@@ -30,11 +30,11 @@
 - Self-test covers all of it (recording 2 s → 400x300 MP4 → GIF; redaction finds 5/5 secrets on a test page).
 - Editor toolbar is now two rows (tools + actions / colours + size), window min width 940.
 
-## 2026-12-19 – landing page built (not deployed)
+## 2026-12-19 – landing page live: https://cropwell.luminaxdigital.com
 - `website/`: minimalist static page EN/DE + Impressum/Datenschutz, pictures rendered by `Marketing.swift`.
   Checked in the browser at 1280 px (dark) and 375 px (light), no sideways scroll, all images load.
-- Deploy still needs the founder's OK: Coolify app (Dockerfile in `website/`), Cloudflare DNS
-  cropwell.luminaxdigital.com, then README link + apps.luminaxdigital.com card.
+- Deployed on the founder's OK: Coolify app `cropwell-site` (4w9fe8b4giv1ndcpqvqlphwd), Cloudflare A record (proxied).
+- Still open: card on apps.luminaxdigital.com (repo luminax-apps-site).
 
 ## Open
 - Hand-test live: overlay mouse/keys, scrolling capture + Auto-Scroll, shortcut recorder, drag-out, recording HUD

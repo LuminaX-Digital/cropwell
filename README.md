@@ -3,6 +3,8 @@
 **Free, open-source screenshot tool for macOS.** Capture, measure, annotate, pin, recognize text, stitch scrolling pages.
 Native Swift/AppKit, runs entirely on your Mac: no account, no upload, no tracking. Made by **LuminaX Digital**, MIT license.
 
+**Website & download:** https://cropwell.luminaxdigital.com
+
 > 🇩🇪 Deutsch weiter unten.
 
 ## Features
