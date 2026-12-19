@@ -28,7 +28,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         AddOns.all.forEach { $0.didLaunch() }
         if SelfTest.outputDir != nil { SelfTest.run(); return }
         if Marketing.outputDir != nil { Marketing.run(); return }
-        if !CGPreflightScreenCaptureAccess() { PermissionsWindow.shared.show() }
+        OnboardingWindow.shared.model.capture = { [weak self] in self?.run(.area) }
+        if !Onboarding.startIfNeeded() && !CGPreflightScreenCaptureAccess() { PermissionsWindow.shared.show() }
     }
 
     private func updateStatusIcon() {
@@ -150,6 +151,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         menu.addItem(.separator())
         menu.addItem(withTitle: L("Settings…", "Einstellungen …"), action: #selector(openSettings), keyEquivalent: ",").target = self
         menu.addItem(withTitle: L("Permissions…", "Berechtigungen …"), action: #selector(openPermissions), keyEquivalent: "").target = self
+        menu.addItem(withTitle: L("Welcome Tour…", "Einführung …"), action: #selector(openTour), keyEquivalent: "").target = self
         menu.addItem(withTitle: L("Quit Cropwell", "Cropwell beenden"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
 
@@ -193,6 +195,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         main.addItem(winItem)
         NSApp.mainMenu = main
     }
+
+    @objc private func openTour() { Onboarding.replay() }
 
     @objc private func menuAction(_ i: NSMenuItem) {
         guard let raw = i.representedObject as? String, let a = CaptureAction(rawValue: raw) else { return }
@@ -350,7 +354,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     private func deliverFinished(_ c: Capture, forceEditor: Bool) {
-        defer { AddOns.all.forEach { $0.didCapture(c) } }
+        defer {
+            AddOns.all.forEach { $0.didCapture(c) }
+            Onboarding.didCapture()
+        }
         History.add(c)
         let p = Prefs.shared
         if p.autoCopy { Output.copy(c) }
