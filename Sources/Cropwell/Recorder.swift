@@ -18,6 +18,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
     private var writer: AVAssetWriter?
     private var videoInput: AVAssetWriterInput?
     private var audioInput: AVAssetWriterInput?
+    private var micInput: AVAssetWriterInput?
     private var started = false
     private let queue = DispatchQueue(label: "cropwell.recorder")
     private let url: URL
@@ -27,6 +28,8 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
     private var timeLabel: NSTextField?
     private var tick: Timer?
     private var clickMonitor: Any?
+    /// Clicks inside the recorded area: seconds since the recording started, global point.
+    private var clicks: [(time: Double, point: CGPoint)] = []
 
     static func start(rect: CGRect, screen: NSScreen, countdown: Bool = true) {
         guard current == nil else { return }
@@ -50,7 +53,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             do {
                 try await self.startStream()
                 self.showChrome()
-                if Prefs.shared.recordClicks { self.startClickRings() }
+                self.startClickRings()
             } catch {
                 Toast.show(L("Recording failed: ", "Aufnahme fehlgeschlagen: ") + error.localizedDescription, symbol: "exclamationmark.triangle.fill")
                 self.cleanup()
@@ -60,10 +63,15 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
     }
 
     private func startStream() async throws {
+        AddOns.all.forEach { $0.recordingWillStart(rect: rect, screen: screen) }
+        let mic = AddOns.all.contains { $0.recordsMicrophone }
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         let id = ScreenCapturer.displayID(of: screen)
         guard let d = content.displays.first(where: { $0.displayID == id }) else { throw CaptureError.noDisplay }
-        let filter = SCContentFilter(display: d, excludingApplications: ScreenCapturer.ownApp(in: content), exceptingWindows: [])
+        // Our own windows stay out of the video, except the ones an add-on puts there on purpose (camera, keys).
+        let keep = Set(AddOns.all.flatMap { $0.recordingWindowIDs() })
+        let filter = SCContentFilter(display: d, excludingApplications: ScreenCapturer.ownApp(in: content),
+                                     exceptingWindows: content.windows.filter { keep.contains($0.windowID) })
         let scale = CGFloat(filter.pointPixelScale)
         let f = screen.frame
         let local = CGRect(x: rect.minX - f.minX, y: f.maxY - rect.maxY, width: rect.width, height: rect.height)
@@ -107,6 +115,15 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             writer.add(a)
             audioInput = a
         }
+        if mic, #available(macOS 15.0, *) {
+            cfg.captureMicrophone = true
+            let m = AVAssetWriterInput(mediaType: .audio, outputSettings: [
+                AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48_000, AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 96_000,
+            ])
+            m.expectsMediaDataInRealTime = true
+            writer.add(m)
+            micInput = m
+        }
         guard writer.startWriting() else { throw writer.error ?? CaptureError.noDisplay }
         self.writer = writer
         videoInput = v
@@ -114,6 +131,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         let s = SCStream(filter: filter, configuration: cfg, delegate: self)
         try s.addStreamOutput(self, type: .screen, sampleHandlerQueue: queue)
         if Prefs.shared.recordAudio { try s.addStreamOutput(self, type: .audio, sampleHandlerQueue: queue) }
+        if micInput != nil, #available(macOS 15.0, *) { try s.addStreamOutput(self, type: .microphone, sampleHandlerQueue: queue) }
         try await s.startCapture()
         stream = s
         startDate = Date()
@@ -134,7 +152,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             guard started, audioInput?.isReadyForMoreMediaData == true else { return }
             audioInput?.append(sb)
         default:
-            break
+            if #available(macOS 15.0, *), type == .microphone, started, micInput?.isReadyForMoreMediaData == true { micInput?.append(sb) }
         }
     }
 
@@ -209,7 +227,8 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             guard let self else { return }
             let p = NSEvent.mouseLocation
             guard self.rect.contains(p) else { return }
-            ClickRing.show(at: p, right: e.type == .rightMouseDown)
+            self.clicks.append((Date().timeIntervalSince(self.startDate), p))
+            if Prefs.shared.recordClicks { ClickRing.show(at: p, right: e.type == .rightMouseDown) }
         }
     }
 
@@ -222,6 +241,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         clickMonitor = nil
         frameWindow?.orderOut(nil)
         panel?.orderOut(nil)
+        AddOns.all.forEach { $0.recordingDidStop() }
         let s = stream
         stream = nil
         Task { @MainActor in
@@ -229,6 +249,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             self.queue.sync {}
             self.videoInput?.markAsFinished()
             self.audioInput?.markAsFinished()
+            self.micInput?.markAsFinished()
             guard let w = self.writer, self.started else {
                 self.writer?.cancelWriting()
                 Toast.show(L("Nothing was recorded", "Nichts aufgenommen"), symbol: "exclamationmark.triangle.fill")
@@ -240,10 +261,12 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
             if let hook = Recorder.onFinish { self.cleanup(); hook(self.url); return }
             let folder = Prefs.shared.saveFolderURL
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let dest = folder.appendingPathComponent(Output.fileName(ext: "mp4").replacingOccurrences(of: "Cropwell ", with: "Cropwell Recording "))
+            let dest = folder.appendingPathComponent(Output.fileName(ext: "mp4", kind: "recording"))
             try? FileManager.default.moveItem(at: self.url, to: dest)
             Output.playShutter()
             self.cleanup()
+            let rect = self.rect, clicks = self.clicks
+            if AddOns.all.contains(where: { $0.recordingDidFinish(url: dest, rect: rect, clicks: clicks) }) { return }
             VideoPreview.show(dest)
         }
     }
@@ -322,7 +345,8 @@ final class VideoPreview: NSPanel {
 
     private init(_ url: URL) {
         self.url = url
-        let size = NSSize(width: 300, height: 220)
+        let extra = AddOns.all.flatMap { $0.videoButtons(for: url) }
+        let size = NSSize(width: extra.isEmpty ? 300 : 300 + CGFloat(extra.count) * 64, height: 220)
         super.init(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         level = .floating
         isOpaque = false
@@ -356,8 +380,14 @@ final class VideoPreview: NSPanel {
             b.controlSize = .small
             return b
         }
+        let addOnButtons: [NSView] = extra.map { x in
+            let b = BlockButton(title: x.title) { [weak self] in self?.dismiss(); x.action() }
+            b.bezelStyle = .rounded
+            b.controlSize = .small
+            return b
+        }
         let row = NSStackView(views: [btn(L("Show", "Zeigen"), #selector(reveal)), btn(L("Copy", "Kopieren"), #selector(copyFile)),
-                                      btn("GIF", #selector(makeGIF)), btn("✕", #selector(dismiss))])
+                                      btn("GIF", #selector(makeGIF))] + addOnButtons + [btn("✕", #selector(dismiss))])
         row.spacing = 6
         row.frame = NSRect(x: 10, y: 14, width: size.width - 20, height: 30)
         row.distribution = .fillEqually
@@ -391,7 +421,7 @@ final class VideoPreview: NSPanel {
         }
     }
 
-    @objc private func dismiss() {
+    @objc func dismiss() {
         orderOut(nil)
         if VideoPreview.current === self { VideoPreview.current = nil }
     }

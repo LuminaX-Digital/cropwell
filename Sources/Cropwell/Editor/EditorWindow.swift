@@ -70,6 +70,9 @@ struct BackdropView: View {
                 Slider(value: $model.backdrop.cornerRadius, in: 0...32)
             }
             Toggle(L("Shadow", "Schatten"), isOn: $model.backdrop.shadow)
+            ForEach(AddOns.all.indices, id: \.self) { i in
+                if let v = AddOns.all[i].backdropControls(model) { Divider(); v }
+            }
         }
         .padding(16)
         .frame(width: 280)
@@ -216,6 +219,7 @@ final class EditorController: NSObject, NSWindowDelegate {
             symbolButton("square.on.square.dashed", L("Background / beautify", "Hintergrund / verschönern"), #selector(backdropClicked(_:))),
             symbolButton("eye.slash", L("Hide sensitive data (e-mail, phone, IBAN, keys)", "Sensible Daten verbergen (E-Mail, Telefon, IBAN, Schlüssel)"), #selector(redactClicked)),
             symbolButton("pin", L("Pin on screen (⌘P)", "Auf dem Bildschirm anheften (⌘P)"), #selector(pinClicked)),
+        ] + AddOns.all.flatMap { $0.editorButtons(for: self) } + [
             DragOutButton(editor: self),
             symbolButton("doc.on.doc", L("Copy (⌘C)", "Kopieren (⌘C)"), #selector(copyClicked)),
             symbolButton("square.and.arrow.down", L("Save (⌘S, Save As: ⇧⌘S)", "Sichern (⌘S, Sichern unter: ⇧⌘S)"), #selector(saveClicked)),

@@ -66,7 +66,7 @@ enum Marketing {
             SettingsWindow.shared.show()
             try? await Task.sleep(nanoseconds: 600_000_000)
             if let w = NSApp.windows.first(where: { $0.title.contains(L("Settings", "Einstellungen")) }) {
-                for pane in [SettingsPane.general, .recording, .shortcuts] {
+                for pane in [SettingsPane.general, .recording, .shortcuts] + (AddOns.settingsPane == nil ? [] : [.addOn]) {
                     SettingsState.shared.pane = pane
                     try? await Task.sleep(nanoseconds: 500_000_000)
                     if let (img, scale) = try? await ScreenCapturer.capture(windowID: CGWindowID(w.windowNumber), shadow: true) {

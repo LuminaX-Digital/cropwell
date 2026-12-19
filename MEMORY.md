@@ -36,7 +36,17 @@
 - Deployed on the founder's OK: Coolify app `cropwell-site` (4w9fe8b4giv1ndcpqvqlphwd), Cloudflare A record (proxied).
 - Card on apps.luminaxdigital.com live since 2026-12-19 (luminax-apps-site commit 1ba28e9, `TOOLS` in `src/data/site.ts`, mark `public/marks/cropwell.svg`).
 
+## 2026-12-19 – Cropwell Pro built (not released, not committed)
+- Founder asked for all 8 Pro features; cloud files must be heavily compressed and deleted after max. 3 days.
+- Public side (uncommitted): `AddOns.swift` hook layer, hooks in AppDelegate/Output/Canvas/Editor/QuickPreview/
+  Recorder (clicks list, microphone, add-on windows in the video)/Settings (`SettingsPane.addOn`)/SelfTest/Marketing,
+  camera+mic usage strings and entitlements in build.sh, README "Free and Pro".
+- Pro side lives in `~/Documents/Builds/cropwell-pro` (see its MEMORY.md). Self-test with Pro passes (mockups,
+  redaction 3 hits on the sample, guide PDF/HTML/MD, share upload+delete against the local server, OCR, zoom video).
+
 ## Open
+- Pro launch needs the founder's OK: private repo `LuminaX-Digital/cropwell-pro`, Dodo product + price, share server
+  deploy (Coolify + DNS `cropwell-share`), backups exclude for `/data`, website `/pro/` + Datenschutz/AGB/Widerruf, release 1.2.0.
 - Hand-test live: overlay mouse/keys, scrolling capture + Auto-Scroll, shortcut recorder, drag-out, recording HUD
   and click rings, drop on menu bar icon, Open With.
-- Ideas: Homebrew cask, microphone/webcam in recordings, OCR translate. Cloud upload deliberately left out (local-only).
+- Ideas: Homebrew cask. (Mic/webcam, translate and cloud links are now Pro.)

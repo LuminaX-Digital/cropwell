@@ -60,6 +60,14 @@ across rebuilds. Self-test (renders overlay, editor, windows to PNGs and quits):
 open -W --env CROPWELL_SELFTEST=/tmp/cropwell-selftest /Applications/Cropwell.app
 ```
 
+## Free and Pro
+
+Everything in this repository is free and MIT-licensed, and it builds into a complete app on its own.
+The official download from cropwell.luminaxdigital.com also contains **Cropwell Pro**, a closed add-on
+(share links, video editing, step-by-step guides, mockups, library, more redaction, translation, send-to).
+It is not part of this repository. The app finds it at runtime through the hooks in
+`Sources/Cropwell/AddOns.swift`; without it those hooks do nothing.
+
 ## Layout
 
 - `Sources/CropwellCore` – pure logic, unit-tested: `PixelBuffer`, `Stitcher` (scroll stitching), `Ruler`, color formats, `PermissionNaming`.

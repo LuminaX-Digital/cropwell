@@ -25,7 +25,10 @@ final class SettingsWindow {
 }
 
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case general, capture, files, editor, recording, shortcuts, permissions, about
+    case general, capture, files, editor, recording, shortcuts, permissions, addOn, about
+
+    /// The add-on pane only appears when an add-on brings one.
+    static var visible: [SettingsPane] { allCases.filter { $0 != .addOn || AddOns.settingsPane != nil } }
     var id: String { rawValue }
 
     var title: String {
@@ -37,6 +40,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .recording: return L("Screen Recording", "Bildschirmvideo")
         case .shortcuts: return L("Shortcuts", "Kurzbefehle")
         case .permissions: return L("Permissions", "Berechtigungen")
+        case .addOn: return AddOns.settingsPane?.title ?? ""
         case .about: return L("About", "Über Cropwell")
         }
     }
@@ -50,6 +54,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .recording: return L("Video of an area or a whole screen, saved as MP4 or GIF.", "Video eines Bereichs oder Bildschirms, als MP4 oder GIF.")
         case .shortcuts: return L("Global shortcuts work in every app.", "Globale Kurzbefehle funktionieren in jeder App.")
         case .permissions: return L("What macOS needs to allow, and why.", "Was macOS erlauben muss, und warum.")
+        case .addOn: return ""
         case .about: return L("Free and open source, made by LuminaX Digital.", "Frei und Open Source, von LuminaX Digital.")
         }
     }
@@ -63,6 +68,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .recording: return "record.circle.fill"
         case .shortcuts: return "command"
         case .permissions: return "lock.shield.fill"
+        case .addOn: return AddOns.settingsPane?.symbol ?? "puzzlepiece.fill"
         case .about: return "info.circle.fill"
         }
     }
@@ -76,6 +82,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         case .recording: return .red
         case .shortcuts: return .orange
         case .permissions: return .green
+        case .addOn: return AddOns.settingsPane?.tint ?? .pink
         case .about: return .indigo
         }
     }
@@ -107,7 +114,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: Binding(get: { state.pane }, set: { if let p = $0 { state.pane = p } })) {
-                ForEach(SettingsPane.allCases) { p in
+                ForEach(SettingsPane.visible) { p in
                     HStack(spacing: 10) {
                         IconTile(symbol: p.symbol, tint: p.tint)
                         Text(p.title)
@@ -143,6 +150,7 @@ struct SettingsView: View {
         case .recording: RecordingPane()
         case .shortcuts: ShortcutsPane()
         case .permissions: PermissionsView(embedded: true)
+        case .addOn: AddOns.settingsPane?.view
         case .about: AboutPane()
         }
     }

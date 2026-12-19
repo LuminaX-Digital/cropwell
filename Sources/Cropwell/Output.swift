@@ -43,10 +43,11 @@ enum Output {
         NSPasteboard.general.setString(text, forType: .string)
     }
 
-    static func fileName(ext: String) -> String {
+    static func fileName(ext: String, kind: String = "capture") -> String {
+        if let custom = AddOns.all.lazy.compactMap({ $0.fileName(kind: kind) }).first { return "\(custom).\(ext)" }
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-        return "Cropwell \(f.string(from: Date())).\(ext)"
+        return (kind == "recording" ? "Cropwell Recording " : "Cropwell ") + "\(f.string(from: Date())).\(ext)"
     }
 
     /// Saves into the chosen folder and returns the file.

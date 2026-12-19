@@ -21,7 +21,7 @@ an editor/settings window is open (`AppActivation`).
   version in `PermissionNaming` (27.3 strings taken from the system's SecurityPrivacyExtension Localizable.loctable).
 - Prefs: defaults are registered in `Prefs.ud` *before* property initializers read them (bug fixed 2026-12-19).
 - Build: `./scripts/build.sh <version> [--install]`, Developer ID FABIAN FARAZ FARID (96J652ZM6T), bundle id
-  `com.luminaxdigital.cropwell`. `CROPWELL_IDENTITY=-` for ad-hoc. Not notarized yet.
+  `com.luminaxdigital.cropwell`. `CROPWELL_IDENTITY=-` for ad-hoc. Releases notarized via `./scripts/release.sh`.
 
 ## Website (`website/`)
 - Static landing page, no JavaScript, system fonts only (no Google Fonts), no cookies or trackers.
@@ -35,3 +35,14 @@ an editor/settings window is open (`AppActivation`).
   "LuminaX Websites", GitHub app source, Dockerfile in `website/`, watch path `website/**`), so a push to `main` that
   touches `website/` redeploys. Cloudflare A `cropwell` → 169.58.117.132, proxy on.
 - Rebuild `website/public` (node website/build.mjs) and commit it: the Dockerfile only copies, it does not build.
+
+## Open core: Cropwell Pro (private)
+- Closed add-on in the private sibling folder `~/Documents/Builds/cropwell-pro` (`Sources/Pro/*.swift`, plus the
+  share-link server in `share-server/`). Read its CLAUDE.md before touching Pro.
+- Linked in as `Sources/Cropwell/Pro` → `../../../cropwell-pro/Sources/Pro` (symlink, gitignored). It compiles into
+  the same module; the public code finds it only via `NSClassFromString("Cropwell.ProAddOn")` (`AddOns.swift`) and
+  never names Pro types. Without the link the free edition builds unchanged (checked 2026-12-19).
+- New Pro hook = add a no-op method to `CropwellAddOn` in `AddOns.swift`, call it from the public code, override in Pro.
+- Official builds: `CROPWELL_OFFICIAL=1 ./scripts/build.sh <version>` (fails if the Pro link is missing).
+  Entitlements `Support/Cropwell.entitlements` (camera + microphone, hardened runtime).
+- Never commit Pro sources, keys or the share server into this public repo.

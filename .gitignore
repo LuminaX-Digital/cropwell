@@ -1,3 +1,6 @@
 .build/
 build/
 .DS_Store
+
+# Private Cropwell Pro module (official builds only), linked in from ../cropwell-pro
+Sources/Cropwell/Pro

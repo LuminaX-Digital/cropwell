@@ -292,6 +292,8 @@ struct Backdrop: Equatable {
     var shadow = true
     var preset = 0
     var aspect: BackdropAspect = .auto
+    /// Settings owned by add-ons (frames, watermark). Ignored by the open-source build.
+    var extras: [String: String] = [:]
 
     static let presets: [[NSColor]] = [
         [NSColor(srgbRed: 0.42, green: 0.36, blue: 0.95, alpha: 1), NSColor(srgbRed: 0.93, green: 0.36, blue: 0.62, alpha: 1)],
@@ -306,7 +308,8 @@ struct Backdrop: Equatable {
 
     /// Canvas size for an image, honouring padding and the chosen aspect ratio.
     func canvasSize(for img: CGSize) -> CGSize {
-        var s = CGSize(width: img.width + pad * 2, height: img.height + pad * 2)
+        let i = AddOns.frameInsets(for: self)
+        var s = CGSize(width: img.width + pad * 2 + i.left + i.right, height: img.height + pad * 2 + i.top + i.bottom)
         guard enabled, let r = aspect.ratio else { return s }
         if s.width / s.height < r { s.width = s.height * r } else { s.height = s.width / r }
         return s

@@ -57,12 +57,21 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     /// Where the screenshot sits inside the canvas (centred inside the backdrop).
     var imageOrigin: CGPoint {
         let c = backdrop.canvasSize(for: imageSize)
-        return CGPoint(x: ((c.width - imageSize.width) / 2).rounded(), y: ((c.height - imageSize.height) / 2).rounded())
+        let i = AddOns.frameInsets(for: backdrop)
+        let fw = imageSize.width + i.left + i.right, fh = imageSize.height + i.top + i.bottom
+        return CGPoint(x: ((c.width - fw) / 2).rounded() + i.left, y: ((c.height - fh) / 2).rounded() + i.top)
     }
 
     private func resize() {
         setFrameSize(backdrop.canvasSize(for: imageSize))
         needsDisplay = true
+    }
+
+    /// Adds a mark from code (redaction, add-ons) with undo.
+    func addAnnotation(_ a: Annotation) {
+        pushUndo()
+        annotations.append(a)
+        changed()
     }
 
     private func changed() {
@@ -191,6 +200,10 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         let imgRect = CGRect(origin: o, size: imageSize)
         let radius = backdrop.enabled ? backdrop.cornerRadius : 0
 
+        let insets = AddOns.frameInsets(for: backdrop)
+        let framed = CGRect(x: imgRect.minX - insets.left, y: imgRect.minY - insets.top,
+                            width: imgRect.width + insets.left + insets.right, height: imgRect.height + insets.top + insets.bottom)
+        let hasFrame = framed != imgRect
         if backdrop.enabled {
             let cs = Backdrop.presets[backdrop.preset % Backdrop.presets.count]
             NSGradient(colors: cs)?.draw(in: bounds, angle: 45)
@@ -198,13 +211,17 @@ final class CanvasView: NSView, NSTextFieldDelegate {
                 ctx.saveGState()
                 ctx.setShadow(offset: CGSize(width: 0, height: 10), blur: 30, color: NSColor.black.withAlphaComponent(0.4).cgColor)
                 NSColor.black.setFill()
-                NSBezierPath(roundedRect: imgRect, xRadius: radius, yRadius: radius).fill()
+                NSBezierPath(roundedRect: framed, xRadius: radius, yRadius: radius).fill()
                 ctx.restoreGState()
             }
         }
 
         ctx.saveGState()
-        if radius > 0 { NSBezierPath(roundedRect: imgRect, xRadius: radius, yRadius: radius).addClip() } else { ctx.clip(to: imgRect) }
+        if hasFrame {
+            NSBezierPath(roundedRect: framed, xRadius: radius, yRadius: radius).addClip()
+            for a in AddOns.all { a.drawFrame(for: backdrop, framed: framed, image: imgRect, in: ctx) }
+            ctx.clip(to: imgRect)
+        } else if radius > 0 { NSBezierPath(roundedRect: imgRect, xRadius: radius, yRadius: radius).addClip() } else { ctx.clip(to: imgRect) }
         ctx.interpolationQuality = export ? .high : (scale >= 2 ? .high : .medium)
         drawImage(base, in: imgRect, ctx)
         ctx.translateBy(x: o.x, y: o.y)
@@ -264,6 +281,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
             (label as NSString).draw(at: CGPoint(x: c.minX + 4, y: c.minY + 4), withAttributes: attrs)
         }
         ctx.restoreGState()
+        if backdrop.enabled { for a in AddOns.all { a.drawOverlay(for: backdrop, canvas: bounds, image: imgRect, in: ctx) } }
     }
 
     /// A round callout showing the area under it at 2× (or more with thicker width).
@@ -303,7 +321,9 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     func redactSensitive(completion: @escaping (Int) -> Void) {
         let img = base
         let size = imageSize
-        Redactor.find(in: img) { [weak self] boxes in
+        Redactor.find(in: img) { found in
+          AddOns.extraRedactions(in: img) { [weak self] extra in
+            let boxes = found + extra
             guard let self, !boxes.isEmpty else { completion(0); return }
             self.pushUndo()
             for b in boxes {
@@ -314,6 +334,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
             }
             self.changed()
             completion(boxes.count)
+          }
         }
     }
 

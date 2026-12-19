@@ -25,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         HotKeyCenter.shared.handler = { [weak self] a in self?.run(a) }
         HotKeyCenter.shared.reload()
 
+        AddOns.all.forEach { $0.didLaunch() }
         if SelfTest.outputDir != nil { SelfTest.run(); return }
         if Marketing.outputDir != nil { Marketing.run(); return }
         if !CGPreflightScreenCaptureAccess() { PermissionsWindow.shared.show() }
@@ -105,6 +106,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
         delay.submenu = sub
         menu.addItem(delay)
+        let extra = AddOns.all.flatMap { $0.menuItems() }
+        if !extra.isEmpty {
+            menu.addItem(.separator())
+            extra.forEach(menu.addItem)
+        }
         menu.addItem(.separator())
 
         let open = menu.addItem(withTitle: L("Edit Image from Clipboard", "Bild aus Zwischenablage bearbeiten"), action: #selector(openClipboard), keyEquivalent: "")
@@ -338,8 +344,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         }
     }
 
-    private func finish(_ c: Capture, forceEditor: Bool = false) {
+    private func finish(_ raw: Capture, forceEditor: Bool = false) {
         Output.playShutter()
+        AddOns.process(raw) { c in self.deliverFinished(c, forceEditor: forceEditor) }
+    }
+
+    private func deliverFinished(_ c: Capture, forceEditor: Bool) {
+        defer { AddOns.all.forEach { $0.didCapture(c) } }
         History.add(c)
         let p = Prefs.shared
         if p.autoCopy { Output.copy(c) }

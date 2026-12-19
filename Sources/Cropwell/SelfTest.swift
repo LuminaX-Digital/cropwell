@@ -172,6 +172,10 @@ enum SelfTest {
                 }
             }
 
+            for a in AddOns.all {
+                let fails = await a.selfTest(into: dir)
+                log("add-on \(type(of: a)): " + (fails.isEmpty ? "ok" : "FAILED " + fails.joined(separator: "; ")))
+            }
             OCR.recognize(base.image) { r in
                 log("OCR: \(r.text.prefix(200).replacingOccurrences(of: "\n", with: " | "))")
                 log("done")

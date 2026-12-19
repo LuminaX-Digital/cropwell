@@ -3,6 +3,7 @@ import AppKit
 /// The small floating thumbnail after a capture: click to edit, drag into any app, or use the buttons.
 final class QuickPreview: NSPanel {
     private static var current: QuickPreview?
+    private var addOnHandlers: [BlockButton] = []
     private var capture: Capture
     private var closeTimer: Timer?
     private let buttons = NSStackView()
@@ -62,8 +63,16 @@ final class QuickPreview: NSPanel {
                           btn("square.and.arrow.down", L("Save", "Sichern"), #selector(saveTapped)),
                           btn("pencil.tip", L("Edit", "Bearbeiten"), #selector(editTapped)),
                           btn("pin", L("Pin", "Anheften"), #selector(pinTapped)),
-                          btn("text.viewfinder", L("Text", "Text"), #selector(ocrTapped)),
-                          btn("xmark", L("Close", "Schließen"), #selector(closeTapped))], in: .center)
+                          btn("text.viewfinder", L("Text", "Text"), #selector(ocrTapped))]
+                         + AddOns.all.flatMap { $0.previewButtons(for: c) }.map { x in
+                             let b = btn(x.symbol, x.title, #selector(closeTapped))
+                             let run = BlockButton(title: "") { [weak self] in self?.dismiss(animated: true); x.action() }
+                             addOnHandlers.append(run)
+                             b.target = run
+                             b.action = #selector(BlockButton.fire)
+                             return b
+                         }
+                         + [btn("xmark", L("Close", "Schließen"), #selector(closeTapped))], in: .center)
         buttons.spacing = 6
         buttons.frame = NSRect(x: 0, y: 8, width: size.width, height: 28)
         buttons.autoresizingMask = [.width]
