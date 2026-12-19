@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-const VERSION = "1.3.0"
+const VERSION = "1.4.0"
 const HOST = "cropwell.luminaxdigital.com"
 const URL_ = `https://${HOST}`
 const REPO = "https://github.com/LuminaX-Digital/cropwell"

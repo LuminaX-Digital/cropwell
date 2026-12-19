@@ -52,15 +52,22 @@ enum ScreenCapturer {
     static func hiddenWindows(in content: SCShareableContent) -> [SCWindow] {
         let me = ProcessInfo.processInfo.processIdentifier
         let hideIcons = Prefs.shared.hideDesktopIcons
+        let extra = Set(AddOns.all.flatMap { $0.hiddenWindows(in: content) }.map(\.windowID))
         return content.windows.filter { w in
             if w.owningApplication?.processID == me { return true }
             if hideIcons, w.owningApplication?.bundleIdentifier == "com.apple.finder", w.windowLayer < 0 { return true }
-            return false
+            return extra.contains(w.windowID)
         }
     }
 
     static func ownApp(in content: SCShareableContent) -> [SCRunningApplication] {
         content.applications.filter { $0.processID == ProcessInfo.processInfo.processIdentifier }
+    }
+
+    /// Cropwell plus the apps add-ons leave out of recordings.
+    static func hiddenApps(in content: SCShareableContent) -> [SCRunningApplication] {
+        let extra = Set(AddOns.all.flatMap { $0.hiddenApps(in: content) }.map(\.processID))
+        return content.applications.filter { $0.processID == ProcessInfo.processInfo.processIdentifier || extra.contains($0.processID) }
     }
 
     /// Captures every display at full resolution, without the cursor and without Cropwell's own windows.
@@ -92,7 +99,7 @@ enum ScreenCapturer {
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         let id = displayID(of: screen)
         guard let d = content.displays.first(where: { $0.displayID == id }) else { throw CaptureError.noDisplay }
-        let filter = SCContentFilter(display: d, excludingApplications: ownApp(in: content), exceptingWindows: [])
+        let filter = SCContentFilter(display: d, excludingApplications: hiddenApps(in: content), exceptingWindows: [])
         let scale = CGFloat(filter.pointPixelScale)
         let f = screen.frame
         let local = CGRect(x: rect.minX - f.minX, y: f.maxY - rect.maxY, width: rect.width, height: rect.height)

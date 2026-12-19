@@ -116,6 +116,8 @@ final class HotKeyCenter {
             var id = EventHotKeyID()
             GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
                               nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
+            // Other signatures belong to add-ons with their own handler.
+            guard id.signature == OSType(0x4352_5057) else { return OSStatus(eventNotHandledErr) }
             let all = CaptureAction.allCases
             if Int(id.id) < all.count {
                 let a = all[Int(id.id)]

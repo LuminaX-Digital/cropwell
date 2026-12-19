@@ -70,7 +70,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate {
         guard let d = content.displays.first(where: { $0.displayID == id }) else { throw CaptureError.noDisplay }
         // Our own windows stay out of the video, except the ones an add-on puts there on purpose (camera, keys).
         let keep = Set(AddOns.all.flatMap { $0.recordingWindowIDs() })
-        let filter = SCContentFilter(display: d, excludingApplications: ScreenCapturer.ownApp(in: content),
+        let filter = SCContentFilter(display: d, excludingApplications: ScreenCapturer.hiddenApps(in: content),
                                      exceptingWindows: content.windows.filter { keep.contains($0.windowID) })
         let scale = CGFloat(filter.pointPixelScale)
         let f = screen.frame

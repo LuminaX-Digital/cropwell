@@ -55,6 +55,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleLocalizations</key><array><string>en</string><string>de</string></array>
   <key>NSScreenCaptureUsageDescription</key><string>Cropwell takes the screenshots and recordings you ask for.</string>
   <key>NSCameraUsageDescription</key><string>Shows your camera as a bubble in screen recordings, only when you turn it on.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Turns speech in your recordings into captions on this Mac, only when you ask.</string>
   <key>NSMicrophoneUsageDescription</key><string>Records your voice with screen recordings, only when you turn it on.</string>
   <key>NSHumanReadableCopyright</key><string>© 2026 LuminaX Digital. MIT License.</string>
 </dict>

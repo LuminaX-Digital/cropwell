@@ -1,4 +1,5 @@
 import AppKit
+import ScreenCaptureKit
 import SwiftUI
 
 /// Optional add-ons compiled into the same app.
@@ -23,6 +24,11 @@ class CropwellAddOn: NSObject {
 
     /// Custom file name (without extension) for saved captures and recordings, or nil for the default.
     func fileName(kind: String) -> String? { nil }
+
+    /// Windows to leave out of screenshots (for example notification banners).
+    func hiddenWindows(in content: SCShareableContent) -> [SCWindow] { [] }
+    /// Apps to leave out of screen recordings and area re-captures.
+    func hiddenApps(in content: SCShareableContent) -> [SCRunningApplication] { [] }
 
     // MARK: Editor
 

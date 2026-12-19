@@ -12,8 +12,8 @@ export const PRO = {
 export const PRO_T = {
   en: {
     path: "/pro/", other: "/de/pro/",
-    title: "Cropwell Pro – share links, guides, mockups and more",
-    desc: `Cropwell Pro adds share links, video editing, step-by-step guides, mockups, a searchable library, more redaction, translation and send-to. €${PRO.PRICE} once for 2 Macs, 14 days free.`,
+    title: "Cropwell Pro – share links, Instant Replay, captions, guides and more",
+    desc: `Cropwell Pro adds share links, Instant Replay, captions, bug reports, step-by-step guides, mockups, tables from screenshots and batch processing. €${PRO.PRICE} once for 2 Macs, 14 days free.`,
     h1: "Cropwell Pro",
     lead: "Everything in Cropwell stays free. Pro adds the tools for sharing, teaching and presenting, inside the same app.",
     buy: `Buy for €${PRO.PRICE}`, try: "Try 14 days free",
@@ -28,6 +28,13 @@ export const PRO_T = {
       ["More redaction", "Faces, names, places and your own words or patterns, automatically on every capture or for a folder of images."],
       ["Translate and describe", "Translate the text in a screenshot and write alt text, on your Mac with Apple Translation and Apple Intelligence."],
       ["Send to", "Slack, GitHub and Linear issues, Mail, any webhook (n8n, Zapier, Make) and file name templates."],
+      ["Instant Replay", "Something odd just happened? ⌥⇧⌘B saves the last 15, 30 or 60 seconds of your screen as a video. Off by default; kept only in a temporary folder on your Mac."],
+      ["Captions", "Speech in a recording becomes captions with Apple's on-device recognition. Correct them, then save SRT and VTT or export an MP4 with the captions burned in."],
+      ["Bug reports", "A screenshot or video, what happened, the steps and system info (macOS, Mac, displays, app version) as a GitHub or Linear issue, as Markdown or as a folder."],
+      ["Text as table or code", "Copy what's in a screenshot as a CSV for Excel and Numbers, a Markdown table, Markdown text or a code block that keeps its indentation."],
+      ["Before / after", "Compare two captures with a slider, side by side, or with every changed area outlined in red. Copy or save the result."],
+      ["Clean captures", "Notification banners never end up in screenshots or videos. Optionally only the front app: other windows and desktop icons are left out, the wallpaper stays."],
+      ["Batch processing", "Drop many images: hide sensitive data, apply a background template, resize, convert to PNG, JPEG or HEIC and rename. Originals stay untouched."],
     ],
     shots: [
       ["/img/pro-mockup.jpg", 1800, 1106, "A sample release page in a browser frame with a logo watermark on a dark background"],
@@ -36,7 +43,7 @@ export const PRO_T = {
     faqH: "Questions",
     faq: [
       ["What stays free?", "Everything Cropwell does today: all capture modes, the editor, backgrounds, recording, OCR and redaction of e-mails, IBANs and keys. The open-source app on GitHub keeps working without Pro."],
-      ["What leaves my Mac?", "Only what you share. The license check sends your key and your Mac's name to Dodo Payments. A share link uploads that one file to our server in Germany, where it is deleted after at most 3 days. Translation, alt text, redaction and the library run on your Mac."],
+      ["What leaves my Mac?", "Only what you share. The license check sends your key and your Mac's name to Dodo Payments. A share link uploads that one file to our server in Germany, where it is deleted after at most 3 days. Translation, alt text, captions, Instant Replay, redaction and the library run on your Mac."],
       ["Can I move the license?", "Yes. One key works on 2 Macs at a time. Free a Mac in Settings › Cropwell Pro and activate it on another."],
       ["What if I change my mind?", "You can withdraw within 14 days, even after activating, and get your money back."],
     ],
@@ -46,8 +53,8 @@ export const PRO_T = {
   },
   de: {
     path: "/de/pro/", other: "/pro/",
-    title: "Cropwell Pro – Teil-Links, Anleitungen, Mockups und mehr",
-    desc: `Cropwell Pro ergänzt Teil-Links, Videobearbeitung, Schritt-für-Schritt-Anleitungen, Mockups, eine durchsuchbare Bibliothek, mehr Verbergen, Übersetzen und Senden an. ${PRO.PRICE} € einmalig für 2 Macs, 14 Tage kostenlos.`,
+    title: "Cropwell Pro – Teil-Links, Rückspul-Aufnahme, Untertitel und mehr",
+    desc: `Cropwell Pro ergänzt Teil-Links, Rückspul-Aufnahme, Untertitel, Fehlerberichte, Anleitungen, Mockups, Tabellen aus Screenshots und Stapelverarbeitung. ${PRO.PRICE} € einmalig für 2 Macs, 14 Tage kostenlos.`,
     h1: "Cropwell Pro",
     lead: "Alles in Cropwell bleibt kostenlos. Pro bringt die Werkzeuge zum Teilen, Erklären und Präsentieren, in derselben App.",
     buy: `Für ${PRO.PRICE} € kaufen`, try: "14 Tage kostenlos testen",
@@ -62,6 +69,13 @@ export const PRO_T = {
       ["Mehr verbergen", "Gesichter, Namen, Orte und eigene Wörter oder Muster, automatisch bei jeder Aufnahme oder für einen Ordner voller Bilder."],
       ["Übersetzen und beschreiben", "Text im Screenshot übersetzen und Alt-Text schreiben, auf deinem Mac mit Apple Übersetzen und Apple Intelligence."],
       ["Senden an", "Slack, GitHub- und Linear-Issues, Mail, jeder Webhook (n8n, Zapier, Make) und Vorlagen für Dateinamen."],
+      ["Rückspul-Aufnahme", "Gerade ist etwas Seltsames passiert? ⌥⇧⌘B sichert die letzten 15, 30 oder 60 Sekunden deines Bildschirms als Video. Standardmäßig aus; liegt nur in einem temporären Ordner auf deinem Mac."],
+      ["Untertitel", "Sprache in einem Video wird mit Apples Spracherkennung auf dem Mac zu Untertiteln. Korrigieren, dann als SRT und VTT sichern oder als MP4 mit eingebrannten Untertiteln exportieren."],
+      ["Fehlerberichte", "Screenshot oder Video, was passiert ist, die Schritte und Systeminfos (macOS, Mac, Bildschirme, App-Version) als GitHub- oder Linear-Ticket, als Markdown oder als Ordner."],
+      ["Text als Tabelle oder Code", "Den Inhalt eines Screenshots als CSV für Excel und Numbers, als Markdown-Tabelle, als Markdown-Text oder als Codeblock mit Einrückung kopieren."],
+      ["Vorher / Nachher", "Zwei Aufnahmen mit Schieberegler, nebeneinander oder mit rot umrandeten Änderungen vergleichen. Ergebnis kopieren oder sichern."],
+      ["Saubere Aufnahmen", "Mitteilungs-Banner landen nie in Screenshots oder Videos. Auf Wunsch nur die vordere App: andere Fenster und Schreibtisch-Symbole fehlen, das Hintergrundbild bleibt."],
+      ["Stapelverarbeitung", "Viele Bilder hineinziehen: sensible Daten verbergen, Hintergrund-Vorlage anwenden, Größe ändern, in PNG, JPEG oder HEIC umwandeln und umbenennen. Originale bleiben unverändert."],
     ],
     shots: [
       ["/img/pro-mockup.jpg", 1800, 1106, "Eine Beispiel-Release-Seite im Browser-Rahmen mit Logo als Wasserzeichen auf dunklem Hintergrund"],
@@ -70,7 +84,7 @@ export const PRO_T = {
     faqH: "Fragen",
     faq: [
       ["Was bleibt kostenlos?", "Alles, was Cropwell heute kann: alle Aufnahmearten, der Editor, Hintergründe, Video, Texterkennung und das Verbergen von E-Mails, IBANs und Schlüsseln. Die Open-Source-App auf GitHub funktioniert weiter ohne Pro."],
-      ["Was verlässt meinen Mac?", "Nur was du teilst. Die Lizenzprüfung schickt deinen Schlüssel und den Namen deines Macs an Dodo Payments. Ein Teil-Link lädt genau diese eine Datei auf unseren Server in Deutschland, wo sie nach höchstens 3 Tagen gelöscht wird. Übersetzen, Alt-Text, Verbergen und die Bibliothek laufen auf deinem Mac."],
+      ["Was verlässt meinen Mac?", "Nur was du teilst. Die Lizenzprüfung schickt deinen Schlüssel und den Namen deines Macs an Dodo Payments. Ein Teil-Link lädt genau diese eine Datei auf unseren Server in Deutschland, wo sie nach höchstens 3 Tagen gelöscht wird. Übersetzen, Alt-Text, Untertitel, Rückspul-Aufnahme, Verbergen und die Bibliothek laufen auf deinem Mac."],
       ["Kann ich die Lizenz umziehen?", "Ja. Ein Schlüssel gilt für 2 Macs gleichzeitig. Gib einen Mac unter Einstellungen › Cropwell Pro frei und aktiviere ihn auf einem anderen."],
       ["Und wenn ich es mir anders überlege?", "Du kannst innerhalb von 14 Tagen widerrufen, auch nach dem Aktivieren, und bekommst dein Geld zurück."],
     ],
