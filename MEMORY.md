@@ -19,7 +19,7 @@
 - Notarized (profile `unstuck-notary`) and published: https://github.com/LuminaX-Digital/cropwell/releases/tag/v1.0.0
   via `./scripts/release.sh 1.0.0 --github`.
 
-## 2026-12-19 – v1.1.0 built (not released yet)
+## 2026-12-19 – v1.1.0 released (notarized, https://github.com/LuminaX-Digital/cropwell/releases/tag/v1.1.0)
 - Settings redesigned: NavigationSplitView sidebar with coloured icon tiles, panes General / Capture /
   Files & Clipboard / Text & Colors / Screen Recording / Shortcuts / Permissions / About, card rows.
 - New: screen recording (`Recorder.swift`, SCStream → AVAssetWriter H.264, audio optional, click rings, GIF export),
@@ -33,5 +33,4 @@
 ## Open
 - Hand-test live: overlay mouse/keys, scrolling capture + Auto-Scroll, shortcut recorder, drag-out, recording HUD
   and click rings, drop on menu bar icon, Open With.
-- Release 1.1.0: `./scripts/release.sh 1.1.0 --github` (notes in docs/releases/1.1.0.md).
 - Ideas: Homebrew cask, microphone/webcam in recordings, OCR translate. Cloud upload deliberately left out (local-only).
