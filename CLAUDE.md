@@ -22,3 +22,14 @@ an editor/settings window is open (`AppActivation`).
 - Prefs: defaults are registered in `Prefs.ud` *before* property initializers read them (bug fixed 2026-12-19).
 - Build: `./scripts/build.sh <version> [--install]`, Developer ID FABIAN FARAZ FARID (96J652ZM6T), bundle id
   `com.luminaxdigital.cropwell`. `CROPWELL_IDENTITY=-` for ad-hoc. Not notarized yet.
+
+## Website (`website/`)
+- Static landing page, no JavaScript, system fonts only (no Google Fonts), no cookies or trackers.
+  English at `/`, German at `/de/`, Impressum + Datenschutz (LuminaX Digital, data as in zeugniswerk/knurl-site).
+- Edit copy in `website/build.mjs`, then `node website/build.mjs` → `website/public/`. CSS in `website/public/style.css`.
+- Download button points to the versioned DMG on GitHub Releases: bump `VERSION` in build.mjs after each release.
+- Product pictures come from the app itself, rendered at 2x from a made-up sample page (never from a real screen):
+  `open -W --env CROPWELL_MARKETING=<dir> /Applications/Cropwell.app` (see `Sources/Cropwell/Marketing.swift`),
+  then compress into `website/public/img/` (sips, JPEG 82).
+- Deploy pattern ready (Dockerfile + nginx.conf with strict CSP, like knurl-site). Planned host:
+  cropwell.luminaxdigital.com on Coolify. Not deployed yet.

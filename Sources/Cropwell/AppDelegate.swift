@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         HotKeyCenter.shared.reload()
 
         if SelfTest.outputDir != nil { SelfTest.run(); return }
+        if Marketing.outputDir != nil { Marketing.run(); return }
         if !CGPreflightScreenCaptureAccess() { PermissionsWindow.shared.show() }
     }
 
