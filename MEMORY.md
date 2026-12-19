@@ -76,3 +76,4 @@
   (Pro uses 'CRPP'), Info.plist has NSSpeechRecognitionUsageDescription.
 - Website lists 15 Pro tools (saas.mjs icons replay/cc/bug/table/compare/clean/stack), VERSION 1.4.0, live.
 - Coolify auto-deploy on push did not fire this time; deploy via POST /api/v1/deploy?uuid=4w9fe8b4giv1ndcpqvqlphwd (token from the Mac via stdin).
+- 1.4.1 (2026-12-20): shortcut labels built from key code via UCKeyTranslate (no more $/§ for ⇧3/⇧4), ⌃⌥⇧⌘ shown as ✦ (Hyper), fixed-width recorder buttons. Released + website live.
