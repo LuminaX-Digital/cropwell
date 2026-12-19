@@ -62,3 +62,9 @@
 - Hand-test live: overlay mouse/keys, scrolling capture + Auto-Scroll, shortcut recorder, drag-out, recording HUD
   and click rings, drop on menu bar icon, Open With.
 - Ideas: Homebrew cask. (Mic/webcam, translate and cloud links are now Pro.)
+
+## 2026-12-19 – SEO pass
+- `website/guides.mjs`: 4 how-to guides × EN/DE (`/guides/…`, `/de/anleitungen/…`) with HowTo/FAQPage/BreadcrumbList JSON-LD; hub pages; footer link.
+- `head()` in build.mjs now takes `image`, `type`, `ld`; OG locale/site_name/image size, Twitter tags, robots meta. Home: SoftwareApplication (free + Pro offers) + FAQPage + WebSite; Pro: SoftwareApplication + FAQPage + BreadcrumbList.
+- Sitemap has xhtml hreflang alternates for every page pair. Submitted to GSC (sc-domain:luminaxdigital.com) and 14 URLs to Bing.
+- Facts in guides were checked against the source (shortcuts, Redactor patterns, Auto-Scroll, system audio). Keep them in sync when the app changes.
