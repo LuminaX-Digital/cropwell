@@ -93,19 +93,12 @@ final class PermissionsWindow {
 
 struct PermissionsView: View {
     @ObservedObject var p = Permissions.shared
+    /// Inside the settings window: no welcome header, no Done button.
+    var embedded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 12) {
-                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 52, height: 52)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L("Welcome to Cropwell", "Willkommen bei Cropwell")).font(.title2.bold())
-                    Text(L("Two switches in System Settings and you're done.",
-                           "Zwei Schalter in den Systemeinstellungen, dann bist du fertig."))
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .padding(.top, 8)
+            if !embedded { header }
 
             row(done: p.screen,
                 title: p.naming.screenPane,
@@ -135,6 +128,28 @@ struct PermissionsView: View {
                 button: L("Allow Auto-Scroll", "Auto-Scroll erlauben"),
                 action: p.requestControl)
 
+            if !embedded { footer }
+        }
+        .padding(embedded ? 0 : 24)
+        .frame(width: embedded ? nil : 520)
+        .onAppear { p.refresh(); p.startPolling() }
+    }
+
+    private var header: some View {
+        HStack(spacing: 12) {
+            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 52, height: 52)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L("Welcome to Cropwell", "Willkommen bei Cropwell")).font(.title2.bold())
+                Text(L("Two switches in System Settings and you're done.",
+                       "Zwei Schalter in den Systemeinstellungen, dann bist du fertig."))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.top, 8)
+    }
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
             HStack {
                 Text(L("Cropwell never sends anything anywhere. Everything stays on this Mac.",
@@ -145,8 +160,6 @@ struct PermissionsView: View {
                     .keyboardShortcut(.defaultAction)
             }
         }
-        .padding(24)
-        .frame(width: 520)
     }
 
     private var controlText: String {

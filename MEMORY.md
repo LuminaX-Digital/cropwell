@@ -15,6 +15,23 @@
 - Public repo https://github.com/LuminaX-Digital/cropwell created on the founder's OK; local checkout
   `~/Documents/Builds/cropwell` (moved out of the misc repo, like PSParty).
 
+## 2026-12-19 – v1.0.0 released
+- Notarized (profile `unstuck-notary`) and published: https://github.com/LuminaX-Digital/cropwell/releases/tag/v1.0.0
+  via `./scripts/release.sh 1.0.0 --github`.
+
+## 2026-12-19 – v1.1.0 built (not released yet)
+- Settings redesigned: NavigationSplitView sidebar with coloured icon tiles, panes General / Capture /
+  Files & Clipboard / Text & Colors / Screen Recording / Shortcuts / Permissions / About, card rows.
+- New: screen recording (`Recorder.swift`, SCStream → AVAssetWriter H.264, audio optional, click rings, GIF export),
+  auto-redact (`Editor/Redactor.swift`, OCR + regex → pixelate), magnifier + measure tools, backdrop aspect ratios
+  (canvas now uses `imageOrigin` instead of a uniform pad), Open With (CFBundleDocumentTypes) + drop on menu bar icon,
+  hide desktop icons (Finder windows with layer < 0 excluded), cursor in full-screen captures, OCR line-break option.
+- `CaptureAction.record` was appended last so stored hotkey ids stay valid. Default ⌥⇧⌘R.
+- Self-test covers all of it (recording 2 s → 400x300 MP4 → GIF; redaction finds 5/5 secrets on a test page).
+- Editor toolbar is now two rows (tools + actions / colours + size), window min width 940.
+
 ## Open
-- Hand-test the items above; then notarize (notary profile like Knurl's) and publish a GitHub release.
-- Possible extras: screen recording/GIF, cloud upload (deliberately left out: local-only), Homebrew cask.
+- Hand-test live: overlay mouse/keys, scrolling capture + Auto-Scroll, shortcut recorder, drag-out, recording HUD
+  and click rings, drop on menu bar icon, Open With.
+- Release 1.1.0: `./scripts/release.sh 1.1.0 --github` (notes in docs/releases/1.1.0.md).
+- Ideas: Homebrew cask, microphone/webcam in recordings, OCR translate. Cloud upload deliberately left out (local-only).

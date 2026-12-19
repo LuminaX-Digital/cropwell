@@ -19,7 +19,8 @@ enum OCR {
             try? handler.perform([text, codes])
             let lines = (text.results ?? []).compactMap { $0.topCandidates(1).first?.string }
             let payloads = (codes.results ?? []).compactMap(\.payloadStringValue)
-            let r = OCRResult(text: lines.joined(separator: "\n"), codes: Array(NSOrderedSet(array: payloads)) as? [String] ?? payloads)
+            let joiner = Prefs.shared.ocrLineBreaks ? "\n" : " "
+            let r = OCRResult(text: lines.joined(separator: joiner), codes: Array(NSOrderedSet(array: payloads)) as? [String] ?? payloads)
             DispatchQueue.main.async { completion(r) }
         }
     }

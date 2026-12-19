@@ -60,6 +60,9 @@ struct BackdropView: View {
                         .onTapGesture { model.backdrop.preset = i; model.backdrop.enabled = true }
                 }
             }
+            Picker(L("Size", "Format"), selection: $model.backdrop.aspect) {
+                ForEach(BackdropAspect.allCases, id: \.self) { Text($0.title).tag($0) }
+            }
             LabeledContent(L("Padding", "Abstand")) {
                 Slider(value: $model.backdrop.padding, in: 8...160)
             }
@@ -108,7 +111,7 @@ final class EditorController: NSObject, NSWindowDelegate {
         let maxW = screen.width * 0.85, maxH = screen.height * 0.85 - 56
         let img = capture.pointSize
         let fit = min(1, maxW / max(img.width, 1), maxH / max(img.height, 1))
-        let w = max(820, img.width * fit + 2), h = max(420, img.height * fit + 58)
+        let w = max(960, img.width * fit + 2), h = max(460, img.height * fit + 92)
         window = EditorWindow(contentRect: NSRect(x: 0, y: 0, width: w, height: h),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                               backing: .buffered, defer: false)
@@ -119,7 +122,7 @@ final class EditorController: NSObject, NSWindowDelegate {
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
         window.delegate = self
-        window.minSize = NSSize(width: 760, height: 360)
+        window.minSize = NSSize(width: 940, height: 400)
         window.tabbingMode = .disallowed
         build()
         canvas.onChange = { [weak self] in self?.refresh() }
@@ -211,6 +214,7 @@ final class EditorController: NSObject, NSWindowDelegate {
             undoButton, redoButton,
             symbolButton("text.viewfinder", L("Recognize text (⇧⌘T)", "Text erkennen (⇧⌘T)"), #selector(ocrClicked)),
             symbolButton("square.on.square.dashed", L("Background / beautify", "Hintergrund / verschönern"), #selector(backdropClicked(_:))),
+            symbolButton("eye.slash", L("Hide sensitive data (e-mail, phone, IBAN, keys)", "Sensible Daten verbergen (E-Mail, Telefon, IBAN, Schlüssel)"), #selector(redactClicked)),
             symbolButton("pin", L("Pin on screen (⌘P)", "Auf dem Bildschirm anheften (⌘P)"), #selector(pinClicked)),
             DragOutButton(editor: self),
             symbolButton("doc.on.doc", L("Copy (⌘C)", "Kopieren (⌘C)"), #selector(copyClicked)),
@@ -227,10 +231,19 @@ final class EditorController: NSObject, NSWindowDelegate {
         mid.spacing = 6
         let right = NSStackView(views: [sizeLabel] + actions)
         right.spacing = 2
-        let row = NSStackView(views: [left, mid, NSView(), right])
-        row.spacing = 14
+        // Two rows: tools and actions on top, style and size below.
+        right.removeView(sizeLabel)
+        let top = NSStackView(views: [left, NSView(), right])
+        top.spacing = 12
+        let bottom = NSStackView(views: [mid, NSView(), sizeLabel])
+        bottom.spacing = 12
+        let row = NSStackView(views: [top, bottom])
+        row.orientation = .vertical
+        row.alignment = .leading
+        row.spacing = 6
         row.translatesAutoresizingMaskIntoConstraints = false
-        row.setHuggingPriority(.defaultLow, for: .horizontal)
+        top.widthAnchor.constraint(equalTo: row.widthAnchor).isActive = true
+        bottom.widthAnchor.constraint(equalTo: row.widthAnchor).isActive = true
         bar.addSubview(row)
 
         scroll.translatesAutoresizingMaskIntoConstraints = false
@@ -250,10 +263,10 @@ final class EditorController: NSObject, NSWindowDelegate {
             bar.topAnchor.constraint(equalTo: content.topAnchor),
             bar.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             bar.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-            bar.heightAnchor.constraint(equalToConstant: 56),
+            bar.heightAnchor.constraint(equalToConstant: 88),
             row.leadingAnchor.constraint(equalTo: bar.leadingAnchor, constant: 78),
             row.trailingAnchor.constraint(equalTo: bar.trailingAnchor, constant: -10),
-            row.centerYAnchor.constraint(equalTo: bar.centerYAnchor, constant: 0),
+            row.bottomAnchor.constraint(equalTo: bar.bottomAnchor, constant: -8),
             scroll.topAnchor.constraint(equalTo: bar.bottomAnchor),
             scroll.leadingAnchor.constraint(equalTo: content.leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: content.trailingAnchor),
@@ -319,6 +332,14 @@ final class EditorController: NSObject, NSWindowDelegate {
     @objc private func redoClicked() { canvas.redo() }
     @objc private func ocrClicked() { recognizeText() }
     @objc private func pinClicked() { pin() }
+
+    @objc private func redactClicked() {
+        Toast.show(L("Looking for sensitive data…", "Suche sensible Daten …"), symbol: "eye.slash")
+        canvas.redactSensitive { n in
+            Toast.show(n == 0 ? L("Nothing sensitive found", "Nichts Sensibles gefunden")
+                              : L("Hid \(n) item(s)", "\(n) Stelle(n) verborgen"), symbol: "eye.slash.fill")
+        }
+    }
     @objc private func copyClicked() { copyImage() }
     @objc private func saveClicked() { saveImage() }
 

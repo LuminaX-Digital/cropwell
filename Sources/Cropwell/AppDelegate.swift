@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 import CropwellCore
 
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate, NSDraggingDestination {
     private var statusItem: NSStatusItem!
     private var lastArea: (rect: CGRect, screen: NSScreen)?
     private var busy = false
@@ -17,11 +17,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         statusItem.menu = menu
 
+        // Drop an image file onto the menu bar icon to open it in the editor.
+        statusItem.button?.window?.registerForDraggedTypes([.fileURL, .png, .tiff])
+        statusItem.button?.window?.delegate = self
+        Recorder.onStateChange = { [weak self] in self?.updateStatusIcon() }
+
         HotKeyCenter.shared.handler = { [weak self] a in self?.run(a) }
         HotKeyCenter.shared.reload()
 
         if SelfTest.outputDir != nil { SelfTest.run(); return }
         if !CGPreflightScreenCaptureAccess() { PermissionsWindow.shared.show() }
+    }
+
+    private func updateStatusIcon() {
+        let name = Recorder.isRecording ? "record.circle.fill" : "crop"
+        let img = NSImage(systemSymbolName: name, accessibilityDescription: "Cropwell")
+        img?.isTemplate = !Recorder.isRecording
+        statusItem.button?.image = img
+        statusItem.button?.contentTintColor = Recorder.isRecording ? .systemRed : nil
+    }
+
+    /// "Open With → Cropwell" in Finder, or a file dropped on the Dock/app icon.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for u in urls { openImage(at: u) }
+    }
+
+    private func openImage(at u: URL) {
+        guard let src = CGImageSourceCreateWithURL(u as CFURL, nil), let cg = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return }
+        let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any]
+        let dpi = (props?[kCGImagePropertyDPIWidth] as? Double) ?? 72
+        EditorController.open(Capture(image: cg, scale: max(1, (dpi / 72).rounded())))
+    }
+
+    func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { .copy }
+
+    func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let pb = sender.draggingPasteboard
+        if let urls = pb.readObjects(forClasses: [NSURL.self], options: [.urlReadingContentsConformToTypes: ["public.image"]]) as? [URL], !urls.isEmpty {
+            urls.forEach(openImage(at:))
+            return true
+        }
+        if let img = NSImage(pasteboard: pb) {
+            var r = CGRect(origin: .zero, size: img.size)
+            if let cg = img.cgImage(forProposedRect: &r, context: nil, hints: nil) { EditorController.open(Capture(image: cg, scale: 1)); return true }
+        }
+        return false
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -33,6 +73,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        if Recorder.isRecording {
+            let stop = menu.addItem(withTitle: L("Stop Recording", "Aufnahme beenden"), action: #selector(stopRecording), keyEquivalent: "")
+            stop.image = NSImage(systemSymbolName: "stop.circle.fill", accessibilityDescription: nil)
+            stop.target = self
+            menu.addItem(.separator())
+        }
         if !CGPreflightScreenCaptureAccess() {
             let warn = menu.addItem(withTitle: L("Allow Screen Access…", "Bildschirmzugriff erlauben …"), action: #selector(openPermissions), keyEquivalent: "")
             warn.image = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)
@@ -46,7 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             it.representedObject = a.rawValue
             it.image = NSImage(systemSymbolName: a.symbol, accessibilityDescription: nil)
             if let c = Prefs.shared.hotKey(for: a) { apply(c, to: it) }
-            if a == .text || a == .pin { menu.addItem(.separator()) }
+            if a == .text || a == .pin || a == .record { menu.addItem(.separator()) }
         }
         let delay = NSMenuItem(title: L("Capture with Timer", "Mit Timer aufnehmen"), action: nil, keyEquivalent: "")
         delay.image = NSImage(systemSymbolName: "timer", accessibilityDescription: nil)
@@ -147,6 +193,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self.run(a) }
     }
 
+    @objc private func stopRecording() { Recorder.stop() }
+
     @objc private func openSettings() { SettingsWindow.shared.show() }
     @objc private func openPermissions() { PermissionsWindow.shared.show() }
     @objc private func closePins() { PinWindow.closeAll() }
@@ -169,11 +217,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let p = NSOpenPanel()
         p.allowedContentTypes = [.image]
         NSApp.activate(ignoringOtherApps: true)
-        guard p.runModal() == .OK, let u = p.url, let src = CGImageSourceCreateWithURL(u as CFURL, nil),
-              let cg = CGImageSourceCreateImageAtIndex(src, 0, nil) else { return }
-        let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any]
-        let dpi = (props?[kCGImagePropertyDPIWidth] as? Double) ?? 72
-        EditorController.open(Capture(image: cg, scale: max(1, (dpi / 72).rounded())))
+        guard p.runModal() == .OK, let u = p.url else { return }
+        openImage(at: u)
     }
 
     @objc private func delayed(_ i: NSMenuItem) {
@@ -189,6 +234,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         guard !busy else { return }
+        if a == .record, Recorder.isRecording { Recorder.stop(); return }
         if a == .repeatArea {
             guard let last = lastArea else { run(.area); return }
             busy = true
@@ -203,7 +249,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         busy = true
         Task { @MainActor in
             let shots: [DisplayShot]
-            do { shots = try await ScreenCapturer.captureAll() } catch {
+            do { shots = try await ScreenCapturer.captureAll(cursor: a == .fullscreen && Prefs.shared.cursorInFullscreen) } catch {
                 self.busy = false
                 Toast.show(error.localizedDescription, symbol: "exclamationmark.triangle.fill")
                 if case CaptureError.noPermission = error { PermissionsWindow.shared.show() }
@@ -220,6 +266,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let mouse = NSEvent.mouseLocation
             let shot = shots.first { $0.screen.frame.contains(mouse) } ?? shots[0]
             finish(Capture(image: shot.image, scale: shot.scale))
+        case .record:
+            SelectionSession.start(mode: .region, shots: shots) { r in
+                switch r {
+                case .region(let shot, let rect):
+                    Recorder.start(rect: rect.offsetBy(dx: shot.screen.frame.minX, dy: shot.screen.frame.minY), screen: shot.screen)
+                case .window(let shot, _, let visible):
+                    Recorder.start(rect: visible.offsetBy(dx: shot.screen.frame.minX, dy: shot.screen.frame.minY), screen: shot.screen)
+                case .fullscreen(let shot):
+                    Recorder.start(rect: shot.screen.frame, screen: shot.screen)
+                case .cancelled:
+                    break
+                }
+            }
         case .colorPicker:
             SelectionSession.start(mode: .color, shots: shots) { _ in }
         case .ruler:

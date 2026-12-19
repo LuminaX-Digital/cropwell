@@ -54,9 +54,14 @@ final class CanvasView: NSView, NSTextFieldDelegate {
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
+    /// Where the screenshot sits inside the canvas (centred inside the backdrop).
+    var imageOrigin: CGPoint {
+        let c = backdrop.canvasSize(for: imageSize)
+        return CGPoint(x: ((c.width - imageSize.width) / 2).rounded(), y: ((c.height - imageSize.height) / 2).rounded())
+    }
+
     private func resize() {
-        let pad = backdrop.pad
-        setFrameSize(NSSize(width: imageSize.width + pad * 2, height: imageSize.height + pad * 2))
+        setFrameSize(backdrop.canvasSize(for: imageSize))
         needsDisplay = true
     }
 
@@ -182,8 +187,8 @@ final class CanvasView: NSView, NSTextFieldDelegate {
 
     private func drawContent(export: Bool) {
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
-        let pad = backdrop.pad
-        let imgRect = CGRect(origin: CGPoint(x: pad, y: pad), size: imageSize)
+        let o = imageOrigin
+        let imgRect = CGRect(origin: o, size: imageSize)
         let radius = backdrop.enabled ? backdrop.cornerRadius : 0
 
         if backdrop.enabled {
@@ -202,7 +207,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         if radius > 0 { NSBezierPath(roundedRect: imgRect, xRadius: radius, yRadius: radius).addClip() } else { ctx.clip(to: imgRect) }
         ctx.interpolationQuality = export ? .high : (scale >= 2 ? .high : .medium)
         drawImage(base, in: imgRect, ctx)
-        ctx.translateBy(x: pad, y: pad)
+        ctx.translateBy(x: o.x, y: o.y)
 
         var all = annotations.enumerated().map { ($0.offset, $0.element) }
         if let c = current { all.append((-1, c)) }
@@ -233,6 +238,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         // 3. Marks.
         for (i, a) in all where ![.blur, .pixelate, .eraser, .spotlight].contains(a.tool) {
             if i == editingIndex { continue }
+            if a.tool == .magnify { drawMagnifier(a, imageBounds: imageBounds, ctx: ctx, selected: !export && i == selected); continue }
             a.draw(selected: !export && i == selected)
         }
         if !export, let i = selected, i < annotations.count, [.blur, .pixelate, .eraser, .spotlight].contains(annotations[i].tool) {
@@ -258,6 +264,57 @@ final class CanvasView: NSView, NSTextFieldDelegate {
             (label as NSString).draw(at: CGPoint(x: c.minX + 4, y: c.minY + 4), withAttributes: attrs)
         }
         ctx.restoreGState()
+    }
+
+    /// A round callout showing the area under it at 2× (or more with thicker width).
+    private func drawMagnifier(_ a: Annotation, imageBounds: CGRect, ctx: CGContext, selected: Bool) {
+        let r = a.rect
+        guard r.width > 2, r.height > 2 else { return }
+        let zoom = 1.6 + a.width * 0.15
+        let c = CGPoint(x: r.midX, y: r.midY)
+        let zoomed = CGRect(x: c.x - (c.x - imageBounds.minX) * zoom, y: c.y - (c.y - imageBounds.minY) * zoom,
+                            width: imageBounds.width * zoom, height: imageBounds.height * zoom)
+        let circle = NSBezierPath(ovalIn: r)
+        ctx.saveGState()
+        NSShadow.loupe.set()
+        NSColor.white.setFill()
+        circle.fill()
+        ctx.restoreGState()
+        ctx.saveGState()
+        circle.addClip()
+        ctx.interpolationQuality = .high
+        drawImage(base, in: zoomed, ctx)
+        ctx.restoreGState()
+        a.color.setStroke()
+        circle.lineWidth = max(2, a.width)
+        circle.stroke()
+        if selected {
+            NSColor.controlAccentColor.setStroke()
+            let b = NSBezierPath(rect: r.insetBy(dx: -4, dy: -4))
+            b.setLineDash([4, 3], count: 2, phase: 0)
+            b.stroke()
+        }
+    }
+
+    // MARK: Redaction
+
+    /// Finds e-mail addresses, phone numbers, IBANs, card numbers, IP addresses and long tokens with OCR,
+    /// and pixelates each one. Returns how many were covered.
+    func redactSensitive(completion: @escaping (Int) -> Void) {
+        let img = base
+        let size = imageSize
+        Redactor.find(in: img) { [weak self] boxes in
+            guard let self, !boxes.isEmpty else { completion(0); return }
+            self.pushUndo()
+            for b in boxes {
+                // Vision boxes are normalised with a bottom-left origin.
+                let r = CGRect(x: b.minX * size.width, y: (1 - b.maxY) * size.height, width: b.width * size.width, height: b.height * size.height)
+                    .insetBy(dx: -3, dy: -3)
+                self.annotations.append(Annotation(tool: .pixelate, start: r.origin, end: CGPoint(x: r.maxX, y: r.maxY), color: self.color, width: self.strokeWidth))
+            }
+            self.changed()
+            completion(boxes.count)
+        }
     }
 
     private lazy var ciContext = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB)!])
@@ -286,7 +343,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
 
     private func imagePoint(_ e: NSEvent) -> CGPoint {
         let p = convert(e.locationInWindow, from: nil)
-        return CGPoint(x: p.x - backdrop.pad, y: p.y - backdrop.pad)
+        return CGPoint(x: p.x - imageOrigin.x, y: p.y - imageOrigin.y)
     }
 
     private func hit(_ p: CGPoint) -> Int? {
@@ -317,6 +374,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
             cropRect = nil
         default:
             current = Annotation(tool: tool, start: p, end: p, points: [p], color: color, width: strokeWidth)
+            current?.pixelScale = scale
         }
     }
 
@@ -341,7 +399,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
             case .pen, .highlighter:
                 if shift { c.points = [c.start, CGPoint(x: p.x, y: c.tool == .highlighter ? c.start.y : p.y)] } else { c.points.append(p) }
                 c.end = p
-            case .arrow, .line:
+            case .arrow, .line, .measure:
                 c.end = shift ? constrainAngle(from: c.start, to: p) : p
             default:
                 c.end = shift ? constrainSquare(from: c.start, to: p) : p
@@ -359,7 +417,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         let valid: Bool
         switch c.tool {
         case .pen, .highlighter: valid = c.points.count > 1
-        case .arrow, .line: valid = hypot(c.end.x - c.start.x, c.end.y - c.start.y) > 4
+        case .arrow, .line, .measure: valid = hypot(c.end.x - c.start.x, c.end.y - c.start.y) > 4
         default: valid = r.width > 3 && r.height > 3
         }
         guard valid else { needsDisplay = true; return }
@@ -429,7 +487,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         f.placeholderString = L("Text", "Text")
         f.cell?.wraps = false
         f.cell?.isScrollable = true
-        f.frame = CGRect(x: p.x + backdrop.pad - 2, y: p.y + backdrop.pad - 1, width: 260, height: a.font.pointSize * 1.35)
+        f.frame = CGRect(x: p.x + imageOrigin.x - 2, y: p.y + imageOrigin.y - 1, width: 260, height: a.font.pointSize * 1.35)
         addSubview(f)
         window?.makeFirstResponder(f)
         textField = f
@@ -451,7 +509,7 @@ final class CanvasView: NSView, NSTextFieldDelegate {
         guard let f = textField else { return }
         textField = nil
         let text = f.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
-        let origin = CGPoint(x: f.frame.minX - backdrop.pad + 2, y: f.frame.minY - backdrop.pad + 1)
+        let origin = CGPoint(x: f.frame.minX - imageOrigin.x + 2, y: f.frame.minY - imageOrigin.y + 1)
         f.removeFromSuperview()
         let idx = editingIndex
         editingIndex = nil

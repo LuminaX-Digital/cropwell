@@ -1,3 +1,4 @@
+import AVFoundation
 import AppKit
 import CropwellCore
 
@@ -97,11 +98,18 @@ enum SelfTest {
                 n.number = i + 1
                 c.addForTest(n)
             }
+            var m = a(.measure, 0.05, 0.97, 0.45, 0.97, .systemGreen)
+            m.pixelScale = base.scale
+            c.addForTest(m)
+            c.addForTest(a(.magnify, 0.72, 0.62, 0.92, 0.62 + 0.2 * size.width / size.height, .systemOrange))
             save(c.render().image, "5-editor-render.png")
             var b = Backdrop()
             b.enabled = true
             c.backdrop = b
             save(c.render().image, "6-editor-backdrop.png")
+            b.aspect = .square
+            c.backdrop = b
+            save(c.render().image, "6b-editor-backdrop-square.png")
             c.backdrop = Backdrop()
             try? await Task.sleep(nanoseconds: 600_000_000)
             ed.zoomToFit()
@@ -115,11 +123,54 @@ enum SelfTest {
             }
             SettingsWindow.shared.show()
             try? await Task.sleep(nanoseconds: 500_000_000)
-            if let w = NSApp.windows.first(where: { $0.title.contains(L("Settings", "Einstellungen")) }) { await grab(w, "9-settings.png") }
+            if let w = NSApp.windows.first(where: { $0.title.contains(L("Settings", "Einstellungen")) }) {
+                await grab(w, "9-settings.png")
+                for (i, pane) in [SettingsPane.capture, .recording, .shortcuts, .permissions, .about].enumerated() {
+                    SettingsState.shared.pane = pane
+                    try? await Task.sleep(nanoseconds: 400_000_000)
+                    await grab(w, "9\(Character(UnicodeScalar(98 + i)!))-settings-\(pane.rawValue).png")
+                }
+            }
 
             QuickPreview.show(base)
             try? await Task.sleep(nanoseconds: 500_000_000)
             if let p = NSApp.windows.first(where: { $0 is QuickPreview }), let cv = p.contentView { snapshot(cv, "10-preview.png") }
+
+            // Redaction on a synthetic page with known secrets.
+            let page = secretsImage()
+            save(page, "11-secrets.png")
+            let hits: [CGRect] = await withCheckedContinuation { cont in Redactor.find(in: page) { cont.resume(returning: $0) } }
+            log("redact: \(hits.count) match(es) on the secrets page (expect 4)")
+            let red = EditorController.open(Capture(image: page, scale: 1))
+            let n: Int = await withCheckedContinuation { cont in red.canvas.redactSensitive { cont.resume(returning: $0) } }
+            save(red.canvas.render().image, "12-secrets-redacted.png")
+            red.window.close()
+            log("redact in editor: \(n)")
+
+            // Two seconds of screen recording, then a GIF.
+            if let scr = NSScreen.main {
+                let f = scr.frame
+                let rect = CGRect(x: f.midX - 200, y: f.midY - 150, width: 400, height: 300)
+                let url: URL? = await withCheckedContinuation { cont in
+                    Recorder.onFinish = { cont.resume(returning: $0) }
+                    Recorder.start(rect: rect, screen: scr, countdown: false)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { Recorder.stop() }
+                }
+                Recorder.onFinish = nil
+                if let url {
+                    let asset = AVURLAsset(url: url)
+                    let d = (try? await asset.load(.duration)).map(CMTimeGetSeconds) ?? 0
+                    let tracks = (try? await asset.loadTracks(withMediaType: .video)) ?? []
+                    let sz = try? await tracks.first?.load(.naturalSize)
+                    log("recording: \(String(format: "%.1f", d)) s, \(sz.map { "\(Int($0.width))x\(Int($0.height))" } ?? "?")")
+                    let gif = dir.appendingPathComponent("13-recording.gif")
+                    let ok = await GIFMaker.make(from: url, to: gif)
+                    log("gif: \(ok) \((try? FileManager.default.attributesOfItem(atPath: gif.path)[.size] as? Int) ?? 0) bytes")
+                    try? FileManager.default.removeItem(at: url)
+                } else {
+                    log("recording: no file")
+                }
+            }
 
             OCR.recognize(base.image) { r in
                 log("OCR: \(r.text.prefix(200).replacingOccurrences(of: "\n", with: " | "))")
@@ -143,4 +194,25 @@ enum SelfTest {
         NSGraphicsContext.restoreGraphicsState()
         return Capture(image: ctx.makeImage()!, scale: 2)
     }
+}
+
+/// A made-up key, assembled at runtime so secret scanners don't flag the source.
+private let fakeKey = ["sk", "live", "Cr0pw3llT3stK3yN0tR3al0000"].joined(separator: "_")
+
+private func secretsImage() -> CGImage {
+    let size = NSSize(width: 900, height: 340)
+    let img = NSImage(size: size, flipped: true) { r in
+        NSColor.white.setFill(); r.fill()
+        let lines = ["Invoice 2026-114 — total 249.00 EUR",
+                     "Contact: anna.beispiel@example.com",
+                     "Phone: +49 151 23456789",
+                     "IBAN: DE89 3704 0044 0532 0130 00",
+                     "Server 192.168.20.14, key " + fakeKey]
+        for (i, l) in lines.enumerated() {
+            (l as NSString).draw(at: CGPoint(x: 40, y: 30 + CGFloat(i) * 58),
+                                 withAttributes: [.font: NSFont.systemFont(ofSize: 30), .foregroundColor: NSColor.black])
+        }
+        return true
+    }
+    return img.cgImage(forProposedRect: nil, context: nil, hints: nil)!
 }

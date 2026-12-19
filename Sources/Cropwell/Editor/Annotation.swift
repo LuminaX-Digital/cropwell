@@ -1,13 +1,14 @@
 import AppKit
 
 enum Tool: String, CaseIterable {
-    case select, arrow, line, rect, filledRect, oval, pen, highlighter, text, counter, blur, pixelate, spotlight, eraser, crop
+    case select, arrow, line, measure, rect, filledRect, oval, pen, highlighter, text, counter, blur, pixelate, spotlight, magnify, eraser, crop
 
     var symbol: String {
         switch self {
         case .select: return "cursorarrow"
         case .arrow: return "arrow.up.right"
         case .line: return "line.diagonal"
+        case .measure: return "ruler"
         case .rect: return "rectangle"
         case .filledRect: return "rectangle.fill"
         case .oval: return "circle"
@@ -18,6 +19,7 @@ enum Tool: String, CaseIterable {
         case .blur: return "drop.halffull"
         case .pixelate: return "square.grid.3x3"
         case .spotlight: return "flashlight.on.fill"
+        case .magnify: return "plus.magnifyingglass"
         case .eraser: return "eraser"
         case .crop: return "crop"
         }
@@ -28,6 +30,7 @@ enum Tool: String, CaseIterable {
         case .select: return L("Select & move (V)", "Auswählen & verschieben (V)")
         case .arrow: return L("Arrow (A)", "Pfeil (A)")
         case .line: return L("Line (L)", "Linie (L)")
+        case .measure: return L("Measure distance in pixels (D)", "Abstand in Pixeln messen (D)")
         case .rect: return L("Rectangle (R)", "Rechteck (R)")
         case .filledRect: return L("Filled box (F)", "Gefülltes Rechteck (F)")
         case .oval: return L("Ellipse (O)", "Ellipse (O)")
@@ -38,6 +41,7 @@ enum Tool: String, CaseIterable {
         case .blur: return L("Blur (B)", "Weichzeichnen (B)")
         case .pixelate: return L("Pixelate (X)", "Verpixeln (X)")
         case .spotlight: return L("Spotlight (S)", "Spotlight (S)")
+        case .magnify: return L("Magnifier callout (M)", "Lupe (M)")
         case .eraser: return L("Erase with surrounding color (E)", "Mit Umgebungsfarbe löschen (E)")
         case .crop: return L("Crop (K)", "Zuschneiden (K)")
         }
@@ -48,6 +52,7 @@ enum Tool: String, CaseIterable {
         case .select: return "v"
         case .arrow: return "a"
         case .line: return "l"
+        case .measure: return "d"
         case .rect: return "r"
         case .filledRect: return "f"
         case .oval: return "o"
@@ -58,6 +63,7 @@ enum Tool: String, CaseIterable {
         case .blur: return "b"
         case .pixelate: return "x"
         case .spotlight: return "s"
+        case .magnify: return "m"
         case .eraser: return "e"
         case .crop: return "k"
         }
@@ -75,6 +81,8 @@ struct Annotation {
     var text: String = ""
     var number: Int = 0
     var fill: NSColor?  // eraser fill
+    /// Pixels per point of the image, for the measure label.
+    var pixelScale: CGFloat = 1
 
     var rect: CGRect {
         CGRect(x: min(start.x, end.x), y: min(start.y, end.y), width: abs(end.x - start.x), height: abs(end.y - start.y))
@@ -105,8 +113,8 @@ struct Annotation {
         case .counter:
             let r = counterRadius
             return CGRect(x: start.x - r, y: start.y - r, width: r * 2, height: r * 2)
-        case .arrow, .line:
-            return rect.insetBy(dx: -max(8, width * 3), dy: -max(8, width * 3))
+        case .arrow, .line, .measure:
+            return rect.insetBy(dx: -max(14, width * 3), dy: -max(14, width * 3))
         default:
             return rect
         }
@@ -180,7 +188,9 @@ struct Annotation {
         case .eraser:
             (fill ?? .white).setFill()
             NSBezierPath(rect: rect).fill()
-        case .blur, .pixelate, .spotlight, .select, .crop:
+        case .measure:
+            drawMeasure(scale: pixelScale)
+        case .blur, .pixelate, .spotlight, .select, .crop, .magnify:
             break
         }
         if selected {
@@ -190,6 +200,31 @@ struct Annotation {
             b.setLineDash([4, 3], count: 2, phase: 0)
             b.stroke()
         }
+    }
+
+    private func drawMeasure(scale: CGFloat) {
+        let dx = end.x - start.x, dy = end.y - start.y
+        let len = hypot(dx, dy)
+        guard len > 0.5 else { return }
+        let nx = -dy / len * 7, ny = dx / len * 7
+        let p = NSBezierPath()
+        p.move(to: start); p.line(to: end)
+        for q in [start, end] {
+            p.move(to: CGPoint(x: q.x - nx, y: q.y - ny))
+            p.line(to: CGPoint(x: q.x + nx, y: q.y + ny))
+        }
+        p.lineWidth = max(1.5, width / 2)
+        p.lineCapStyle = .round
+        p.stroke()
+        let px = Int((len * scale).rounded())
+        let label = "\(px) px" as NSString
+        let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedDigitSystemFont(ofSize: 11 + width, weight: .semibold),
+                                                    .foregroundColor: color.isLight ? NSColor.black : NSColor.white]
+        let sz = label.size(withAttributes: attrs)
+        let mid = CGPoint(x: (start.x + end.x) / 2, y: (start.y + end.y) / 2)
+        let box = CGRect(x: mid.x - sz.width / 2 - 6, y: mid.y - sz.height / 2 - 3, width: sz.width + 12, height: sz.height + 6)
+        NSBezierPath(roundedRect: box, xRadius: box.height / 2, yRadius: box.height / 2).fill()
+        label.draw(at: CGPoint(x: box.minX + 6, y: box.minY + 3), withAttributes: attrs)
     }
 
     private func smoothPath() -> NSBezierPath {
@@ -256,6 +291,7 @@ struct Backdrop: Equatable {
     var cornerRadius: CGFloat = 10
     var shadow = true
     var preset = 0
+    var aspect: BackdropAspect = .auto
 
     static let presets: [[NSColor]] = [
         [NSColor(srgbRed: 0.42, green: 0.36, blue: 0.95, alpha: 1), NSColor(srgbRed: 0.93, green: 0.36, blue: 0.62, alpha: 1)],
@@ -267,4 +303,36 @@ struct Backdrop: Equatable {
     ]
 
     var pad: CGFloat { enabled ? padding : 0 }
+
+    /// Canvas size for an image, honouring padding and the chosen aspect ratio.
+    func canvasSize(for img: CGSize) -> CGSize {
+        var s = CGSize(width: img.width + pad * 2, height: img.height + pad * 2)
+        guard enabled, let r = aspect.ratio else { return s }
+        if s.width / s.height < r { s.width = s.height * r } else { s.height = s.width / r }
+        return s
+    }
+}
+
+enum BackdropAspect: String, CaseIterable, Equatable {
+    case auto, wide, classic, square, portrait, social
+    var ratio: CGFloat? {
+        switch self {
+        case .auto: return nil
+        case .wide: return 16.0 / 9
+        case .classic: return 4.0 / 3
+        case .square: return 1
+        case .portrait: return 4.0 / 5
+        case .social: return 1.91
+        }
+    }
+    var title: String {
+        switch self {
+        case .auto: return L("Auto", "Auto")
+        case .wide: return "16:9"
+        case .classic: return "4:3"
+        case .square: return "1:1"
+        case .portrait: return "4:5"
+        case .social: return "1.91:1"
+        }
+    }
 }

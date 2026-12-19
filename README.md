@@ -16,13 +16,16 @@ Native Swift/AppKit, runs entirely on your Mac: no account, no upload, no tracki
 | **Text recognition (OCR)** ⇧⌘8 | Select an area, the text is copied. QR codes are decoded too. On-device Vision. |
 | **Color picker** ⇧⌘9 | Click to copy HEX / RGB / HSL. `C` copies the color in any mode. |
 | **Ruler** ⇧⌘0 | Hover to see the size of the area under the cursor up to the next edge; drag to measure a box; click to copy. |
+| **Screen recording** ⌥⇧⌘R | Record an area or the whole screen to MP4 (24/30/60 fps), optional system audio, click rings. Press the shortcut again or *Stop*. One click turns it into a looping GIF. |
 | **Capture and pin**, **repeat last area**, **timer (3/5/10 s)** | From the menu bar or your own shortcut. |
 | **Floating preview** | Bottom-right after each capture: click to edit, drag into any app, or copy / save / pin / OCR. |
-| **Editor** | Arrow, line, rectangle, filled box, ellipse, pen, highlighter, text, step counter, blur, pixelate, spotlight, erase-with-surrounding-color, crop; move, recolor, delete marks; undo/redo; zoom. Single-key tools (A, R, T, B, …). |
-| **Background (“beautify”)** | Gradient backdrop, padding, rounded corners, shadow, ready for social posts. |
+| **Editor** | Arrow, line, measure (px), rectangle, filled box, ellipse, pen, highlighter, text, step counter, blur, pixelate, spotlight, magnifier callout, erase-with-surrounding-color, crop; move, recolor, delete marks; undo/redo; zoom. Single-key tools (A, R, T, B, …). |
+| **Hide sensitive data** | One click finds e-mail addresses, phone numbers, IBANs, card numbers, IP addresses and API keys with on-device OCR and pixelates them (one undo step). |
+| **Background (“beautify”)** | Gradient backdrop, padding, rounded corners, shadow, and fixed sizes (16:9, 4:3, 1:1, 4:5, 1.91:1) for social posts. |
+| **Open images** | Drop an image on the menu bar icon, use *Open With → Cropwell* in Finder, or paste from the clipboard. |
 | **Pin** | Screenshot floats above all windows: scroll/pinch to resize, opacity, click-through, ⌘C, double-click to close. |
 | **History** | Last 50 captures, reopen from the menu bar. |
-| **Settings** | After-capture action, auto copy/save, folder, PNG/JPG, Retina 144 dpi, color format, all shortcuts re-assignable, open at login. |
+| **Settings** | Sidebar like System Settings: after-capture action, auto copy/save, folder, PNG/JPG, Retina 144 dpi, hide desktop icons, mouse pointer in full-screen shots, OCR line breaks, color format, recording options, all shortcuts re-assignable, open at login. |
 
 English first, German when your Mac's language is German.
 
@@ -64,7 +67,8 @@ open -W --env CROPWELL_SELFTEST=/tmp/cropwell-selftest /Applications/Cropwell.ap
 
 Cropwell ist ein kostenloses Open-Source-Screenshot-Tool für macOS von LuminaX Digital (MIT-Lizenz): Bereich, Fenster,
 ganzer Bildschirm, scrollende Aufnahme, Texterkennung, Farbpipette, Lineal, Editor mit allen Markierungswerkzeugen,
-Hintergrund-Verschönerung, Anheften und Verlauf. Alles bleibt auf dem Mac.
+Hintergrund-Verschönerung mit festen Formaten, Bildschirmvideo (MP4/GIF), automatisches Verbergen sensibler Daten,
+Lupe und Messwerkzeug, Anheften und Verlauf. Alles bleibt auf dem Mac.
 Berechtigungen: **Aufnahme von Bildschirm & Systemaudio** (immer nötig) und, nur für Auto-Scroll,
 **Umgehen von Schutzfunktionen für System und Apps** → „Schutzfunktionen des Systems umgehen“ wählen
 (oder bei ⓘ „Den gesamten Mac und alle Apps steuern“ einschalten).

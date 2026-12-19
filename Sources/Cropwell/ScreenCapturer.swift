@@ -48,24 +48,36 @@ enum ScreenCapturer {
         (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value ?? CGMainDisplayID()
     }
 
+    /// Cropwell's own windows, plus the desktop icons when the user hides them.
+    static func hiddenWindows(in content: SCShareableContent) -> [SCWindow] {
+        let me = ProcessInfo.processInfo.processIdentifier
+        let hideIcons = Prefs.shared.hideDesktopIcons
+        return content.windows.filter { w in
+            if w.owningApplication?.processID == me { return true }
+            if hideIcons, w.owningApplication?.bundleIdentifier == "com.apple.finder", w.windowLayer < 0 { return true }
+            return false
+        }
+    }
+
     static func ownApp(in content: SCShareableContent) -> [SCRunningApplication] {
         content.applications.filter { $0.processID == ProcessInfo.processInfo.processIdentifier }
     }
 
     /// Captures every display at full resolution, without the cursor and without Cropwell's own windows.
-    static func captureAll() async throws -> [DisplayShot] {
+    static func captureAll(cursor: Bool = false) async throws -> [DisplayShot] {
         guard CGPreflightScreenCaptureAccess() else { throw CaptureError.noPermission }
         let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+        let hidden = hiddenWindows(in: content)
         var shots: [DisplayShot] = []
         for screen in NSScreen.screens {
             let id = displayID(of: screen)
             guard let d = content.displays.first(where: { $0.displayID == id }) else { continue }
-            let filter = SCContentFilter(display: d, excludingApplications: ownApp(in: content), exceptingWindows: [])
+            let filter = SCContentFilter(display: d, excludingWindows: hidden)
             let scale = CGFloat(filter.pointPixelScale)
             let cfg = SCStreamConfiguration()
             cfg.width = Int(CGFloat(d.width) * scale)
             cfg.height = Int(CGFloat(d.height) * scale)
-            cfg.showsCursor = false
+            cfg.showsCursor = cursor
             cfg.captureResolution = .best
             cfg.colorSpaceName = CGColorSpace.sRGB
             let img = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: cfg)

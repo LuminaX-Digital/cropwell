@@ -44,6 +44,12 @@ final class Prefs: ObservableObject {
             "keepHistory": true,
             "retinaDPI": true,
             "showMagnifier": true,
+            "hideDesktopIcons": false,
+            "cursorInFullscreen": false,
+            "ocrLineBreaks": true,
+            "recordAudio": false,
+            "recordFPS": 30,
+            "recordClicks": true,
             "saveFolder": FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask)[0].path,
         ])
         return UserDefaults.standard
@@ -70,6 +76,13 @@ final class Prefs: ObservableObject {
     /// Write 144 dpi into Retina PNGs so they paste at their on-screen size.
     @Published var retinaDPI: Bool = Prefs.ud.bool(forKey: "retinaDPI") { didSet { d.set(retinaDPI, forKey: "retinaDPI") } }
     @Published var showMagnifier: Bool = Prefs.ud.bool(forKey: "showMagnifier") { didSet { d.set(showMagnifier, forKey: "showMagnifier") } }
+    @Published var hideDesktopIcons: Bool = Prefs.ud.bool(forKey: "hideDesktopIcons") { didSet { d.set(hideDesktopIcons, forKey: "hideDesktopIcons") } }
+    @Published var cursorInFullscreen: Bool = Prefs.ud.bool(forKey: "cursorInFullscreen") { didSet { d.set(cursorInFullscreen, forKey: "cursorInFullscreen") } }
+    @Published var ocrLineBreaks: Bool = Prefs.ud.bool(forKey: "ocrLineBreaks") { didSet { d.set(ocrLineBreaks, forKey: "ocrLineBreaks") } }
+    @Published var recordAudio: Bool = Prefs.ud.bool(forKey: "recordAudio") { didSet { d.set(recordAudio, forKey: "recordAudio") } }
+    @Published var recordFPS: Int = Prefs.ud.integer(forKey: "recordFPS") { didSet { d.set(recordFPS, forKey: "recordFPS") } }
+    /// Draw a ring where the mouse clicks while recording.
+    @Published var recordClicks: Bool = Prefs.ud.bool(forKey: "recordClicks") { didSet { d.set(recordClicks, forKey: "recordClicks") } }
     @Published var saveFolder: String = Prefs.ud.string(forKey: "saveFolder") ?? "" {
         didSet { d.set(saveFolder, forKey: "saveFolder") }
     }

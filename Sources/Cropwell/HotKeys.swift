@@ -3,7 +3,7 @@ import Carbon.HIToolbox
 
 /// Everything Cropwell can start from a shortcut or the menu.
 enum CaptureAction: String, CaseIterable {
-    case area, fullscreen, window, scrolling, text, colorPicker, ruler, pin, repeatArea
+    case area, fullscreen, window, scrolling, text, colorPicker, ruler, pin, repeatArea, record
 
     var title: String {
         switch self {
@@ -16,6 +16,7 @@ enum CaptureAction: String, CaseIterable {
         case .ruler: return L("Measure (Ruler)", "Messen (Lineal)")
         case .pin: return L("Capture and Pin", "Aufnehmen und anheften")
         case .repeatArea: return L("Repeat Last Area", "Letzten Bereich wiederholen")
+        case .record: return L("Record Screen", "Bildschirm aufnehmen (Video)")
         }
     }
 
@@ -30,6 +31,7 @@ enum CaptureAction: String, CaseIterable {
         case .ruler: return "ruler"
         case .pin: return "pin"
         case .repeatArea: return "arrow.counterclockwise"
+        case .record: return "record.circle"
         }
     }
 
@@ -44,6 +46,7 @@ enum CaptureAction: String, CaseIterable {
         case .text: return HotKeyCombo(keyCode: UInt32(kVK_ANSI_8), modifiers: cs, display: "⇧⌘8")
         case .colorPicker: return HotKeyCombo(keyCode: UInt32(kVK_ANSI_9), modifiers: cs, display: "⇧⌘9")
         case .ruler: return HotKeyCombo(keyCode: UInt32(kVK_ANSI_0), modifiers: cs, display: "⇧⌘0")
+        case .record: return HotKeyCombo(keyCode: UInt32(kVK_ANSI_R), modifiers: UInt32(cmdKey | shiftKey | optionKey), display: "⌥⇧⌘R")
         case .pin, .repeatArea: return nil
         }
     }
