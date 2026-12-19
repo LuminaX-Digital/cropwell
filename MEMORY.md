@@ -68,3 +68,11 @@
 - `head()` in build.mjs now takes `image`, `type`, `ld`; OG locale/site_name/image size, Twitter tags, robots meta. Home: SoftwareApplication (free + Pro offers) + FAQPage + WebSite; Pro: SoftwareApplication + FAQPage + BreadcrumbList.
 - Sitemap has xhtml hreflang alternates for every page pair. Submitted to GSC (sc-domain:luminaxdigital.com) and 14 URLs to Bing.
 - Facts in guides were checked against the source (shortcuts, Redactor patterns, Auto-Scroll, system audio). Keep them in sync when the app changes.
+
+## 2026-12-19/20 – Release 1.4.0
+- 1.4.0 notarized and published (GitHub release v1.4.0): 7 new Pro tools (Instant Replay ⌥⇧⌘B, captions, bug reports,
+  text as table/code, before/after compare, clean captures, batch processing). Pro code lives in cropwell-pro (commit 4b951d3).
+- Public changes: AddOn hooks `hiddenWindows(in:)` / `hiddenApps(in:)`, HotKeyCenter only handles signature 'CRPW'
+  (Pro uses 'CRPP'), Info.plist has NSSpeechRecognitionUsageDescription.
+- Website lists 15 Pro tools (saas.mjs icons replay/cc/bug/table/compare/clean/stack), VERSION 1.4.0, live.
+- Coolify auto-deploy on push did not fire this time; deploy via POST /api/v1/deploy?uuid=4w9fe8b4giv1ndcpqvqlphwd (token from the Mac via stdin).
