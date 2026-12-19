@@ -34,7 +34,7 @@
 - `website/`: minimalist static page EN/DE + Impressum/Datenschutz, pictures rendered by `Marketing.swift`.
   Checked in the browser at 1280 px (dark) and 375 px (light), no sideways scroll, all images load.
 - Deployed on the founder's OK: Coolify app `cropwell-site` (4w9fe8b4giv1ndcpqvqlphwd), Cloudflare A record (proxied).
-- Still open: card on apps.luminaxdigital.com (repo luminax-apps-site).
+- Card on apps.luminaxdigital.com live since 2026-12-19 (luminax-apps-site commit 1ba28e9, `TOOLS` in `src/data/site.ts`, mark `public/marks/cropwell.svg`).
 
 ## Open
 - Hand-test live: overlay mouse/keys, scrolling capture + Auto-Scroll, shortcut recorder, drag-out, recording HUD
