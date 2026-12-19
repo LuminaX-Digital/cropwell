@@ -34,6 +34,7 @@ const gh = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.
 // ---------- Copy ----------
 import { PRO, PRO_T, legalTexts } from "./pro.mjs"
 import { homePage, proLanding } from "./saas.mjs"
+import { guidePages, guideUrls, guideAlternates, GUIDE_LINKS } from "./guides.mjs"
 
 const T = {
   en: {
@@ -187,7 +188,7 @@ const T = {
 }
 
 // ---------- Shell ----------
-const head = (t, { title, desc, path, alternates = true, hreflang = null }) => `<!DOCTYPE html>
+const head = (t, { title, desc, path, alternates = true, hreflang = null, image = "/img/og.jpg", type = "website", ld = "" }) => `<!DOCTYPE html>
 <html lang="${t.lang}">
 <head>
 <meta charset="utf-8">
@@ -197,13 +198,24 @@ const head = (t, { title, desc, path, alternates = true, hreflang = null }) => `
 <link rel="canonical" href="${URL_}${path}">
 ${hreflang ? hreflang.map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${URL_}${p}">`).join("\n") + `\n<link rel="alternate" hreflang="x-default" href="${URL_}${hreflang[0][1]}">` : alternates ? `<link rel="alternate" hreflang="en" href="${URL_}/">
 <link rel="alternate" hreflang="de" href="${URL_}/de/">
-<link rel="alternate" hreflang="x-default" href="${URL_}/">` : `<meta name="robots" content="noindex">`}
-<meta property="og:type" content="website">
+<link rel="alternate" hreflang="x-default" href="${URL_}/">` : ""}
+<meta property="og:type" content="${type}">
+<meta property="og:site_name" content="Cropwell">
+<meta property="og:locale" content="${t.lang === "de" ? "de_DE" : "en_US"}">
+<meta property="og:locale:alternate" content="${t.lang === "de" ? "en_US" : "de_DE"}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${URL_}${path}">
-<meta property="og:image" content="${URL_}/img/og.jpg">
+<meta property="og:image" content="${URL_}${image}">
+${image === "/img/og.jpg" ? `<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="807">
+` : ""}<meta property="og:image:alt" content="${esc(title)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${URL_}${image}">
+<meta name="author" content="LuminaX Digital">
+<meta name="robots" content="${alternates || hreflang ? "index, follow, max-image-preview:large, max-snippet:-1" : "noindex"}">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0d11" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -211,6 +223,7 @@ ${hreflang ? hreflang.map(([l, p]) => `<link rel="alternate" hreflang="${l}" hre
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/saas.css">
 <script src="/app.js" defer></script>
+${ld}
 </head>
 <body>`
 
@@ -231,7 +244,7 @@ const nav = (t, home) => {
 
 const footer = (t) => `<footer><div class="wrap">
 <span>© 2026 LuminaX Digital · MIT · ${t.foot}</span>
-<nav aria-label="Footer"><a href="${t.lang === "de" ? "/de/pro/" : "/pro/"}">Pro</a><a href="${REPO}">GitHub</a><a href="${REPO}/releases">${t.all}</a><a href="/impressum/">${t.imprint}</a><a href="/datenschutz/">${t.privacy}</a><a href="/lizenz/">${t.license}</a><a href="/widerrufsbelehrung/">${t.withdrawInfo}</a><a class="withdraw" href="/widerruf/">${t.withdraw}</a></nav>
+<nav aria-label="Footer"><a href="${t.lang === "de" ? "/de/pro/" : "/pro/"}">Pro</a><a href="${GUIDE_LINKS[t.lang].href}">${GUIDE_LINKS[t.lang].label}</a><a href="${REPO}">GitHub</a><a href="${REPO}/releases">${t.all}</a><a href="/impressum/">${t.imprint}</a><a href="/datenschutz/">${t.privacy}</a><a href="/lizenz/">${t.license}</a><a href="/widerrufsbelehrung/">${t.withdrawInfo}</a><a class="withdraw" href="/widerruf/">${t.withdraw}</a></nav>
 </div></footer>
 </body>
 </html>
@@ -318,7 +331,7 @@ ${body}
 ${footer(t)}`
 }
 
-const ctx = { head, nav, footer, DMG, REPO, VERSION, esc, apple, gh }
+const ctx = { head, nav, footer, DMG, REPO, VERSION, esc, apple, gh, URL_ }
 write("", homePage(T.en, ctx))
 write("de", homePage(T.de, ctx))
 write("impressum", legal("Impressum", imprint, "/impressum/"))
@@ -331,17 +344,21 @@ write("widerruf/danke", legal("Widerruf eingegangen", LT.withdrawThanks, "/wider
 write("widerruf/fehler", legal("Widerruf nicht gesendet", LT.withdrawError, "/widerruf/fehler/"))
 write("pro", proLanding({ ...T.en, ...PRO_T.en }, ctx))
 write("de/pro", proLanding({ ...T.de, ...PRO_T.de }, ctx))
+for (const [path, html] of guidePages(T, ctx)) write(path, html)
 write("pro/thanks", `${head(T.en, { title: PRO_T.en.thanksTitle, desc: "Thank you for buying Cropwell Pro.", path: "/pro/thanks/", alternates: false })}
 ${nav({ ...T.en, other: "/de/pro/" }, false)}
 <main class="band hero"><div class="wrap">${PRO_T.en.thanks}<p lang="de" class="small gap">Danke! Dein Lizenzschlüssel kommt per E-Mail von Dodo Payments. In Cropwell unter <b>Einstellungen › Cropwell Pro</b> einfügen. Ein Schlüssel gilt für 2 Macs.</p><div class="btns center"><a class="btn primary" href="${DMG}">${T.en.dl}</a></div></div></main>
 ${footer(T.en)}`)
 writeFileSync(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${URL_}/sitemap.xml\n`)
+const PAIRS = [["/", "/de/"], ["/pro/", "/de/pro/"], ...guideAlternates()]
+const sm = (loc, pair) => `<url><loc>${URL_}${loc}</loc><lastmod>${UPDATED}</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="${URL_}${pair[0]}"/>
+<xhtml:link rel="alternate" hreflang="de" href="${URL_}${pair[1]}"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="${URL_}${pair[0]}"/>
+</url>`
 writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>${URL_}/</loc><lastmod>${UPDATED}</lastmod></url>
-<url><loc>${URL_}/de/</loc><lastmod>${UPDATED}</lastmod></url>
-<url><loc>${URL_}/pro/</loc><lastmod>${UPDATED}</lastmod></url>
-<url><loc>${URL_}/de/pro/</loc><lastmod>${UPDATED}</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${PAIRS.flatMap((p) => [sm(p[0], p), sm(p[1], p)]).join("\n")}
 </urlset>
 `)
 writeFileSync(join(OUT, "404.html"), `${head(T.en, { title: "Not found – Cropwell", desc: "Page not found.", path: "/404", alternates: false })}

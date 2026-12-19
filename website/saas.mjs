@@ -63,6 +63,32 @@ const demo = (t, pro) => `<div class="stage${pro ? " pro" : ""}" role="img" aria
 </div>
 </div>`
 
+
+// ---------- Structured data (JSON-LD) ----------
+const ldTag = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`
+const ORG = (URL_) => ({ "@type": "Organization", "@id": "https://www.luminaxdigital.com/#org", name: "LuminaX Digital", url: "https://www.luminaxdigital.com", logo: `${URL_}/img/icon.png`, address: { "@type": "PostalAddress", addressLocality: "Mönchengladbach", addressCountry: "DE" } })
+const faqLd = (items) => ({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: q.replace(/<[^>]+>/g, ""), acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) })
+const crumbs = (list) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: list.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })) })
+const appLd = (t, { URL_, DMG, VERSION, REPO }) => ({
+  "@context": "https://schema.org", "@type": "SoftwareApplication", "@id": `${URL_}/#app`,
+  name: "Cropwell", description: t.desc, url: URL_ + t.path, inLanguage: t.lang,
+  applicationCategory: "UtilitiesApplication", applicationSubCategory: "Screenshot tool", operatingSystem: "macOS 14 or later",
+  softwareVersion: VERSION, downloadUrl: DMG, installUrl: DMG, license: "https://opensource.org/licenses/MIT", isAccessibleForFree: true,
+  codeRepository: REPO, screenshot: [`${URL_}/img/hero.jpg`, `${URL_}/img/annotated.jpg`], image: `${URL_}/img/og.jpg`,
+  featureList: HOME[t.lang].modes.map((m) => m[1]).join(", "),
+  offers: [{ "@type": "Offer", price: "0", priceCurrency: "EUR", availability: "https://schema.org/InStock", url: URL_ + t.path },
+           { "@type": "Offer", name: "Cropwell Pro", price: String(PRO.PRICE), priceCurrency: "EUR", availability: "https://schema.org/InStock", url: `${URL_}${t.lang === "de" ? "/de/pro/" : "/pro/"}` }],
+  publisher: ORG(URL_), author: ORG(URL_),
+})
+const proLd = (t, { URL_ }) => ({
+  "@context": "https://schema.org", "@type": "SoftwareApplication", "@id": `${URL_}/pro/#app`,
+  name: "Cropwell Pro", description: t.desc, url: URL_ + t.path, inLanguage: t.lang,
+  applicationCategory: "UtilitiesApplication", operatingSystem: "macOS 14 or later", image: `${URL_}/img/pro-mockup.jpg`,
+  isRelatedTo: { "@id": `${URL_}/#app` },
+  offers: { "@type": "Offer", price: String(PRO.PRICE), priceCurrency: "EUR", availability: "https://schema.org/InStock", url: URL_ + t.path, eligibleQuantity: { "@type": "QuantitativeValue", value: 2, unitText: "Macs" } },
+  publisher: ORG(URL_),
+})
+
 // ---------- Copy ----------
 export const HOME = {
   en: {
@@ -167,7 +193,9 @@ export function homePage(t, ctx) {
   const { head, nav, footer, DMG, REPO, VERSION, esc, apple, gh } = ctx
   const h = HOME[t.lang]
   const proHref = t.lang === "de" ? "/de/pro/" : "/pro/"
-  return `${head(t, { title: t.title, desc: t.desc, path: t.path })}
+  const home = t.lang === "de" ? "/de/" : "/"
+  const ld = [appLd(t, ctx), faqLd(h.faq), { "@context": "https://schema.org", "@type": "WebSite", name: "Cropwell", url: ctx.URL_ + home, inLanguage: t.lang, publisher: ORG(ctx.URL_) }].map(ldTag).join("\n")
+  return `${head(t, { title: t.title, desc: t.desc, path: t.path, ld })}
 ${nav(t, true)}
 <main>
 <header class="s-hero"><div class="glow-bg" aria-hidden="true"></div><div class="wrap">
@@ -303,7 +331,9 @@ export function proLanding(t, ctx) {
   const h = PROPAGE[t.lang]
   const home = HOME[t.lang]
   const fine = t.fine
-  return `${head(t, { title: t.title, desc: t.desc, path: t.path, alternates: false, hreflang: [["en", "/pro/"], ["de", "/de/pro/"]] })}
+  const root = t.lang === "de" ? "/de/" : "/"
+  const ld = [proLd(t, ctx), faqLd(t.faq), crumbs([["Cropwell", ctx.URL_ + root], ["Cropwell Pro", ctx.URL_ + t.path]])].map(ldTag).join("\n")
+  return `${head(t, { title: t.title, desc: t.desc, path: t.path, alternates: false, hreflang: [["en", "/pro/"], ["de", "/de/pro/"]], image: "/img/pro-mockup.jpg", ld })}
 ${nav(t, false)}
 <main>
 <header class="s-hero"><div class="glow-bg pink" aria-hidden="true"></div><div class="wrap">

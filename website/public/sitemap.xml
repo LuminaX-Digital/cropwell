@@ -1,7 +1,73 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://cropwell.luminaxdigital.com/</loc><lastmod>2026-12-19</lastmod></url>
-<url><loc>https://cropwell.luminaxdigital.com/de/</loc><lastmod>2026-12-19</lastmod></url>
-<url><loc>https://cropwell.luminaxdigital.com/pro/</loc><lastmod>2026-12-19</lastmod></url>
-<url><loc>https://cropwell.luminaxdigital.com/de/pro/</loc><lastmod>2026-12-19</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<url><loc>https://cropwell.luminaxdigital.com/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/de/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/pro/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/pro/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/pro/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/pro/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/de/pro/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/pro/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/pro/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/pro/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/guides/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/guides/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/anleitungen/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/guides/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/de/anleitungen/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/guides/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/anleitungen/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/guides/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/guides/scrolling-screenshot-mac/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/guides/scrolling-screenshot-mac/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/anleitungen/scrollenden-screenshot-mac/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/guides/scrolling-screenshot-mac/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/de/anleitungen/scrollenden-screenshot-mac/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/guides/scrolling-screenshot-mac/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/anleitungen/scrollenden-screenshot-mac/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/guides/scrolling-screenshot-mac/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/guides/copy-text-from-screen-mac/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/guides/copy-text-from-screen-mac/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/anleitungen/text-vom-bildschirm-kopieren-mac/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/guides/copy-text-from-screen-mac/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/de/anleitungen/text-vom-bildschirm-kopieren-mac/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/guides/copy-text-from-screen-mac/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/anleitungen/text-vom-bildschirm-kopieren-mac/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/guides/copy-text-from-screen-mac/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/guides/blur-sensitive-info-screenshot-mac/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/guides/blur-sensitive-info-screenshot-mac/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/anleitungen/screenshot-verpixeln-mac/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/guides/blur-sensitive-info-screenshot-mac/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/de/anleitungen/screenshot-verpixeln-mac/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/guides/blur-sensitive-info-screenshot-mac/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/anleitungen/screenshot-verpixeln-mac/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/guides/blur-sensitive-info-screenshot-mac/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/guides/record-screen-gif-mac/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/guides/record-screen-gif-mac/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/anleitungen/bildschirm-als-gif-aufnehmen-mac/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/guides/record-screen-gif-mac/"/>
+</url>
+<url><loc>https://cropwell.luminaxdigital.com/de/anleitungen/bildschirm-als-gif-aufnehmen-mac/</loc><lastmod>2026-12-19</lastmod>
+<xhtml:link rel="alternate" hreflang="en" href="https://cropwell.luminaxdigital.com/guides/record-screen-gif-mac/"/>
+<xhtml:link rel="alternate" hreflang="de" href="https://cropwell.luminaxdigital.com/de/anleitungen/bildschirm-als-gif-aufnehmen-mac/"/>
+<xhtml:link rel="alternate" hreflang="x-default" href="https://cropwell.luminaxdigital.com/guides/record-screen-gif-mac/"/>
+</url>
 </urlset>
