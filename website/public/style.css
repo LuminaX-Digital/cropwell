@@ -115,3 +115,15 @@ footer a{color:var(--muted)}
 
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .gap{margin-top:16px}.gap-l{margin-top:48px}.frame.sq{max-width:520px;justify-self:center;width:100%}
+
+/* Pro + withdrawal form */
+.btns.center{justify-content:center}
+footer a.withdraw{color:var(--ink);font-weight:600;text-decoration:underline}
+.legal blockquote{margin:16px 0;padding:16px 20px;border-left:3px solid var(--line);background:var(--soft);border-radius:8px}
+.wform{display:grid;gap:16px;margin:28px 0;max-width:560px}
+.wform label{display:grid;gap:6px;font-size:15px;font-weight:600}
+.wform input,.wform textarea{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.wform fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.wform label.inline{display:inline-flex;align-items:center;gap:6px;margin-right:18px;font-weight:400}
+.wform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hint{color:var(--muted);font-size:14px}

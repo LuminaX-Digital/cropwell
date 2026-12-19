@@ -46,3 +46,5 @@ an editor/settings window is open (`AppActivation`).
 - Official builds: `CROPWELL_OFFICIAL=1 ./scripts/build.sh <version>` (fails if the Pro link is missing).
   Entitlements `Support/Cropwell.entitlements` (camera + microphone, hardened runtime).
 - Never commit Pro sources, keys or the share server into this public repo.
+- Releases: `CROPWELL_OFFICIAL=1 ./scripts/release.sh <version> --github` (so the DMG contains Pro), notes in `docs/releases/`.
+- Website Pro + legal pages live in `website/pro.mjs` (price, checkout link, Lizenz, Widerruf). Bump `VERSION` in build.mjs.

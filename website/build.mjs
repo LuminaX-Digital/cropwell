@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-const VERSION = "1.1.0"
+const VERSION = "1.2.0"
 const HOST = "cropwell.luminaxdigital.com"
 const URL_ = `https://${HOST}`
 const REPO = "https://github.com/LuminaX-Digital/cropwell"
@@ -32,6 +32,8 @@ const apple = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c
 const gh = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>`
 
 // ---------- Copy ----------
+import { PRO, PRO_T, proPage, legalTexts } from "./pro.mjs"
+
 const T = {
   en: {
     lang: "en", path: "/", other: "/de/", otherLabel: "Deutsch",
@@ -41,7 +43,7 @@ const T = {
     h1: "Screenshots for Mac, with everything built in.",
     lead: "Capture any part of the screen, mark it up, hide what's private and share it in seconds. Free, open source, and nothing leaves your Mac.",
     dl: "Download for Mac", src: "View on GitHub",
-    req: `Version ${VERSION} · macOS 14 or later · Apple silicon and Intel · 2 MB`,
+    req: `Version ${VERSION} · macOS 14 or later · Apple silicon and Intel · 4 MB`,
     alt: "Cropwell editor: a sample release dashboard with arrow, box, numbered steps, highlighter, blur and magnifier on a blue-green background",
     capH: "Every way to capture",
     capP: "Each mode has its own global shortcut, and you can change all of them. Press the menu bar icon for the rest.",
@@ -88,7 +90,7 @@ const T = {
     setP: "Choose what happens after a capture, where files go, PNG or JPG, Retina sizing, hidden desktop icons, and every shortcut.",
     setAlt: "Cropwell settings, Shortcuts section listing all capture shortcuts",
     prH: "Private by design",
-    prP: "No account, no upload, no analytics. Cropwell has no server to talk to: your captures stay in the folder you choose.",
+    prP: "No account, no analytics. The free app has no server to talk to: your captures stay in the folder you choose. Pro share links upload only the file you share.",
     perms: [
       ["Required", "", "Screen & System Audio Recording", "macOS asks once. Cropwell needs it to see the screen at all. On macOS 27.3 it's under Privacy & Security."],
       ["Optional", "opt", "System & App Protection Override", "Only for Auto-Scroll in scrolling captures. When macOS asks, choose “Override System Protections”. Before macOS 27 this was called Accessibility."],
@@ -96,13 +98,16 @@ const T = {
     permNote: "The setup window shows which switch is on and links straight to the right pane.",
     osH: "Open source, MIT licence",
     osP: "Read every line, build it yourself, or send a fix. Releases are signed with a Developer ID and notarized by Apple.",
-    facts: [["Free", "No trial, no subscription"], ["MIT", "Use it, change it, share it"], ["0 bytes", "sent anywhere by the app"], ["macOS 14+", "Including macOS 27.3"]],
+    facts: [["Free", "No trial, no subscription"], ["MIT", "Use it, change it, share it"], ["0 bytes", "sent anywhere by the free app"], ["macOS 14+", "Including macOS 27.3"]],
     build: "Build it yourself",
+    proH: "Cropwell Pro",
+    proP: `Share links that delete themselves after 3 days, video editing with click zoom, step-by-step guides, mockups, a searchable library and more. €${PRO.PRICE} once for 2 Macs, 14 days free. Everything above stays free.`,
+    proBtn: "See Cropwell Pro",
     ctaH: "Take a better screenshot.",
     ctaP: "Download Cropwell, open it, and press ⇧⌘2.",
     all: "All releases",
     foot: "Made in Mönchengladbach, Germany.",
-    imprint: "Imprint", privacy: "Privacy",
+    imprint: "Imprint", privacy: "Privacy", license: "License terms", withdrawInfo: "Right of withdrawal", withdraw: "Cancel contract (Vertrag widerrufen)",
   },
   de: {
     lang: "de", path: "/de/", other: "/", otherLabel: "English",
@@ -112,7 +117,7 @@ const T = {
     h1: "Screenshots für den Mac, alles schon eingebaut.",
     lead: "Nimm jeden Teil des Bildschirms auf, markiere ihn, verberge Privates und teile ihn in Sekunden. Kostenlos, Open Source, und nichts verlässt deinen Mac.",
     dl: "Für Mac laden", src: "Auf GitHub ansehen",
-    req: `Version ${VERSION} · ab macOS 14 · Apple Silicon und Intel · 2 MB`,
+    req: `Version ${VERSION} · ab macOS 14 · Apple Silicon und Intel · 4 MB`,
     alt: "Cropwell-Editor: ein Beispiel-Dashboard mit Pfeil, Rahmen, nummerierten Schritten, Textmarker, Unschärfe und Lupe auf blaugrünem Hintergrund",
     capH: "Jede Art von Aufnahme",
     capP: "Jeder Modus hat einen eigenen globalen Kurzbefehl, alle sind änderbar. Der Rest steckt im Menüleistensymbol.",
@@ -159,7 +164,7 @@ const T = {
     setP: "Was nach einer Aufnahme passiert, Speicherort, PNG oder JPG, Retina-Größe, ausgeblendete Schreibtischsymbole und jeder Kurzbefehl.",
     setAlt: "Cropwell-Einstellungen, Bereich Kurzbefehle mit allen Aufnahme-Kurzbefehlen",
     prH: "Privat von Grund auf",
-    prP: "Kein Konto, kein Upload, keine Analyse. Cropwell hat keinen Server, mit dem es reden könnte: Deine Aufnahmen bleiben in dem Ordner, den du wählst.",
+    prP: "Kein Konto, keine Analyse. Die kostenlose App hat keinen Server, mit dem sie reden könnte: Deine Aufnahmen bleiben in dem Ordner, den du wählst. Pro-Teil-Links laden nur die Datei hoch, die du teilst.",
     perms: [
       ["Erforderlich", "", "Aufnahme von Bildschirm & Systemaudio", "macOS fragt einmal. Ohne diese Freigabe sieht Cropwell den Bildschirm nicht. Unter macOS 27.3 in Datenschutz & Sicherheit."],
       ["Optional", "opt", "Umgehen von Schutzfunktionen für System und Apps", "Nur für Auto-Scroll bei der scrollenden Aufnahme. Wenn macOS fragt, „Schutzfunktionen des Systems umgehen“ wählen. Vor macOS 27 hieß das Bedienungshilfen."],
@@ -167,18 +172,21 @@ const T = {
     permNote: "Das Einrichtungsfenster zeigt, welcher Schalter an ist, und öffnet direkt den richtigen Bereich.",
     osH: "Open Source, MIT-Lizenz",
     osP: "Lies jede Zeile, bau es selbst oder schick eine Korrektur. Versionen sind mit Developer ID signiert und von Apple notarisiert.",
-    facts: [["Kostenlos", "Keine Testphase, kein Abo"], ["MIT", "Nutzen, ändern, weitergeben"], ["0 Bytes", "sendet die App irgendwohin"], ["macOS 14+", "Auch macOS 27.3"]],
+    facts: [["Kostenlos", "Keine Testphase, kein Abo"], ["MIT", "Nutzen, ändern, weitergeben"], ["0 Bytes", "sendet die kostenlose App irgendwohin"], ["macOS 14+", "Auch macOS 27.3"]],
     build: "Selbst bauen",
+    proH: "Cropwell Pro",
+    proP: `Teil-Links, die sich nach 3 Tagen selbst löschen, Videobearbeitung mit Klick-Zoom, Schritt-für-Schritt-Anleitungen, Mockups, eine durchsuchbare Bibliothek und mehr. ${PRO.PRICE} € einmalig für 2 Macs, 14 Tage kostenlos. Alles oben bleibt kostenlos.`,
+    proBtn: "Cropwell Pro ansehen",
     ctaH: "Mach bessere Screenshots.",
     ctaP: "Cropwell laden, öffnen und ⇧⌘2 drücken.",
     all: "Alle Versionen",
     foot: "Gemacht in Mönchengladbach.",
-    imprint: "Impressum", privacy: "Datenschutz",
+    imprint: "Impressum", privacy: "Datenschutz", license: "Lizenzbedingungen", withdrawInfo: "Widerrufsbelehrung", withdraw: "Vertrag widerrufen",
   },
 }
 
 // ---------- Shell ----------
-const head = (t, { title, desc, path, alternates = true }) => `<!DOCTYPE html>
+const head = (t, { title, desc, path, alternates = true, hreflang = null }) => `<!DOCTYPE html>
 <html lang="${t.lang}">
 <head>
 <meta charset="utf-8">
@@ -186,7 +194,7 @@ const head = (t, { title, desc, path, alternates = true }) => `<!DOCTYPE html>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${URL_}${path}">
-${alternates ? `<link rel="alternate" hreflang="en" href="${URL_}/">
+${hreflang ? hreflang.map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${URL_}${p}">`).join("\n") + `\n<link rel="alternate" hreflang="x-default" href="${URL_}${hreflang[0][1]}">` : alternates ? `<link rel="alternate" hreflang="en" href="${URL_}/">
 <link rel="alternate" hreflang="de" href="${URL_}/de/">
 <link rel="alternate" hreflang="x-default" href="${URL_}/">` : `<meta name="robots" content="noindex">`}
 <meta property="og:type" content="website">
@@ -212,13 +220,14 @@ const nav = (t, home) => {
 <li class="hide-s"><a href="${p}#recording">${t.nav[1]}</a></li>
 <li class="hide-s"><a href="${p}#privacy">${t.nav[2]}</a></li>
 <li class="hide-s"><a href="${p}#open-source">${t.nav[3]}</a></li>
-<li><a href="${home ? t.other : t.path === "/" ? "/de/" : "/"}" lang="${t.lang === "en" ? "de" : "en"}">${t.otherLabel}</a></li>
+<li><a href="${t.lang === "de" ? "/de/pro/" : "/pro/"}">Pro</a></li>
+<li><a href="${t.other && !home ? t.other : home ? t.other : t.path === "/" ? "/de/" : "/"}" lang="${t.lang === "en" ? "de" : "en"}">${t.otherLabel}</a></li>
 </ul></div></nav>`
 }
 
 const footer = (t) => `<footer><div class="wrap">
 <span>© 2026 LuminaX Digital · MIT · ${t.foot}</span>
-<nav aria-label="Footer"><a href="${REPO}">GitHub</a><a href="${REPO}/releases">${t.all}</a><a href="/impressum/">${t.imprint}</a><a href="/datenschutz/">${t.privacy}</a></nav>
+<nav aria-label="Footer"><a href="${t.lang === "de" ? "/de/pro/" : "/pro/"}">Pro</a><a href="${REPO}">GitHub</a><a href="${REPO}/releases">${t.all}</a><a href="/impressum/">${t.imprint}</a><a href="/datenschutz/">${t.privacy}</a><a href="/lizenz/">${t.license}</a><a href="/widerrufsbelehrung/">${t.withdrawInfo}</a><a class="withdraw" href="/widerruf/">${t.withdraw}</a></nav>
 </div></footer>
 </body>
 </html>
@@ -314,6 +323,15 @@ swift test
 ./scripts/build.sh ${VERSION} --install</code></pre>
 </div></section>
 
+<section class="band" id="pro"><div class="wrap split">
+<div class="text">
+<h2>${t.proH}</h2>
+<p class="lead">${t.proP}</p>
+<div class="btns"><a class="btn" href="${t.lang === "de" ? "/de/pro/" : "/pro/"}">${t.proBtn}</a></div>
+</div>
+<img class="frame" src="/img/pro-mockup.jpg" width="1800" height="1106" alt="${esc(t.lang === "de" ? "Beispielseite im Browser-Rahmen mit Logo-Wasserzeichen" : "Sample page in a browser frame with a logo watermark")}" loading="lazy">
+</div></section>
+
 <section class="band cta"><div class="wrap">
 <img class="icon" src="/img/icon.png" alt="" width="80" height="80" loading="lazy">
 <h2>${t.ctaH}</h2>
@@ -347,13 +365,14 @@ const imprint = `<h1>Impressum</h1>
 </div>`
 
 const privacy = `<h1>Datenschutzerklärung</h1>
-<p class="meta">Stand: ${date}. Gilt für die Website ${HOST} und die Mac-App Cropwell. <a href="#en">English version below</a>.</p>
+<p class="meta">Stand: ${date}. Gilt für die Website ${HOST}, die Mac-App Cropwell mit der Erweiterung Cropwell Pro und den Teil-Link-Dienst cropwell-share.luminaxdigital.com. <a href="#en">English version below</a>.</p>
 <h2>Verantwortlicher</h2>
 <p>${OWNER.name} (${OWNER.trade}), ${OWNER.street}, ${OWNER.city}, Deutschland, ${mail}.</p>
 <h2>Kurz gesagt</h2>
 <ul>
 <li>Die Website setzt keine Cookies, nutzt keine Analyse- oder Werbedienste und lädt keine Schriften oder Skripte von fremden Servern.</li>
-<li>Die App Cropwell sendet nichts ins Internet. Sie hat kein Konto, keine Telemetrie und keine Update-Prüfung.</li>
+<li>Die kostenlosen Funktionen von Cropwell senden nichts ins Internet: kein Konto, keine Telemetrie, keine Update-Prüfung.</li>
+<li>Cropwell Pro verbindet sich nur, wenn du es auslöst: zur Lizenzprüfung mit Dodo Payments, beim Teilen mit unserem Server in Deutschland (Dateien werden nach höchstens 3 Tagen gelöscht) und bei „Senden an“ mit dem Dienst, den du selbst einrichtest.</li>
 </ul>
 <h2>Website: Hosting und Server-Logs</h2>
 <p>Die Website liegt auf einem Server der Contabo GmbH (Deutschland) und wird über Cloudflare, Inc. ausgeliefert, das die Verbindung schützt, Inhalte zwischenspeichert und die DNS-Einträge verwaltet. Beim Aufruf verarbeiten diese Dienste technisch notwendige Daten wie IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browserkennung, um die Seite auszuliefern und Angriffe abzuwehren (Art. 6 Abs. 1 lit. f DSGVO). Mit beiden Anbietern bestehen Verträge zur Auftragsverarbeitung. Bei Cloudflare kann eine Übermittlung in die USA stattfinden, abgesichert über das EU-US Data Privacy Framework und Standardvertragsklauseln. Server-Logs werden nach kurzer Zeit gelöscht.</p>
@@ -362,13 +381,24 @@ const privacy = `<h1>Datenschutzerklärung</h1>
 <h2>Die App Cropwell auf deinem Mac</h2>
 <ul>
 <li>Cropwell nimmt den Bildschirm nur auf, wenn du eine Aufnahme startest. Dafür nutzt es die macOS-Freigabe „Aufnahme von Bildschirm &amp; Systemaudio“.</li>
-<li>Die optionale Freigabe „Umgehen von Schutzfunktionen für System und Apps“ (früher „Bedienungshilfen“) nutzt Cropwell nur, um bei der scrollenden Aufnahme selbst zu scrollen.</li>
-<li>Texterkennung und das Verbergen sensibler Daten laufen mit Apples Vision-Framework auf deinem Mac.</li>
-<li>Aufnahmen speichert Cropwell nur dort, wo du es einstellst, und auf Wunsch einen Verlauf der letzten 50 Aufnahmen im Ordner „Application Support“ deines Benutzerkontos. Du kannst den Verlauf in den Einstellungen abschalten.</li>
+<li>Die optionale Freigabe „Umgehen von Schutzfunktionen für System und Apps“ (früher „Bedienungshilfen“) nutzt Cropwell, um bei der scrollenden Aufnahme selbst zu scrollen, und in Pro, um bei Anleitungen den Namen des angeklickten Knopfs zu lesen und bei Videos Tastenkürzel einzublenden (nur Kombinationen mit ⌘, ⌥ oder ⌃ und Sondertasten, nie normales Tippen).</li>
+<li>Texterkennung, das Verbergen sensibler Daten (auch Gesichter und Namen in Pro) sowie Übersetzen und Alt-Text in Pro laufen mit Apples Frameworks auf deinem Mac. Für das Übersetzen kann macOS einmalig Sprachdaten von Apple laden.</li>
+<li>Kamera und Mikrofon nutzt Cropwell Pro nur, wenn du sie für Bildschirmvideos einschaltest. Bild und Ton landen nur in deinem Video.</li>
+<li>Aufnahmen speichert Cropwell nur dort, wo du es einstellst. Der Verlauf und die Pro-Bibliothek (Bilder und der darin erkannte Text) liegen im Ordner „Application Support“ deines Benutzerkontos, oder in iCloud Drive, wenn du das einschaltest; dann gilt Apples Datenschutzerklärung für iCloud.</li>
 </ul>
-<p>Diese Daten verlassen deinen Mac nicht. Wir erhalten von der App keinerlei Daten.</p>
+<p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (die Funktionen, die du nutzt). Diese Daten verlassen deinen Mac nicht, außer in den unten beschriebenen Fällen.</p>
+<h2>Kauf von Cropwell Pro</h2>
+<p>Kauf und Bezahlung wickelt Dodo Payments als Händler (Merchant of Record) ab. Welche Daten Dodo Payments dabei verarbeitet, steht in dessen Datenschutzerklärung, die beim Kauf verlinkt ist. Wir erhalten von Dodo Payments Name, E-Mail-Adresse, Bestelldaten und Lizenzschlüssel, um die Lizenz bereitzustellen, Fragen zu beantworten und Widerrufe abzuwickeln (Art. 6 Abs. 1 lit. b DSGVO).</p>
+<h2>Lizenzprüfung in der App</h2>
+<p>Wenn du einen Lizenzschlüssel aktivierst, schickt die App den Schlüssel und den Namen deines Macs an die Lizenz-Schnittstelle von Dodo Payments und prüft danach etwa einmal pro Woche, ob er noch gültig ist. Aufnahmen und Einstellungen werden dabei nie übertragen (Art. 6 Abs. 1 lit. b DSGVO). Eine Übermittlung in die USA ist über das EU-US Data Privacy Framework bzw. Standardvertragsklauseln abgesichert.</p>
+<h2>Teil-Links (Cropwell Pro)</h2>
+<p>Wenn du „Teil-Link kopieren“ wählst, lädt die App genau diese eine Datei auf unseren Server cropwell-share.luminaxdigital.com bei der Contabo GmbH in Deutschland, ausgeliefert über Cloudflare (siehe oben). Vorher verkleinert und komprimiert die App die Datei; der Server wandelt Bilder in WebP um und entfernt dabei Metadaten wie Ort oder Kamera. Gespeichert werden die Datei, ein optionaler Titel, ein optionales Passwort (nur als Hash), Zeitpunkt und Ablaufzeit. Zur Prüfung schickt der Server deinen Lizenzschlüssel an Dodo Payments; für Tageskontingente und Missbrauchsschutz verarbeitet er einen Hash des Schlüssels und deine IP-Adresse nur im Arbeitsspeicher. Die Datei wird je nach deiner Wahl nach 1 Stunde, 24 Stunden oder spätestens 3 Tagen automatisch gelöscht, du kannst sie vorher in den Einstellungen löschen, und sie ist in keiner Sicherung enthalten. Jeder, der den Link kennt, kann die Datei ansehen. Bei passwortgeschützten Links setzt die Seite nach richtiger Eingabe ein technisch notwendiges Cookie. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO; für Personen, die auf einem geteilten Bild zu sehen sind, Art. 6 Abs. 1 lit. f DSGVO in Verbindung mit deiner Entscheidung zu teilen. Meldungen zu rechtswidrigen Inhalten bitte an ${mail}.</p>
+<h2>Senden an (Cropwell Pro)</h2>
+<p>„Senden an“ übergibt Inhalte nur auf deine Anweisung an Dienste, die du selbst einrichtest: Slack und Webhooks (zum Beispiel n8n, Zapier, Make) bekommen den Teil-Link; bei GitHub, Linear und Mail öffnet die App die jeweilige Seite oder App, und du fügst das Bild selbst ein. Für diese Dienste gelten deren Datenschutzerklärungen.</p>
 <h2>E-Mail</h2>
 <p>Wenn du uns schreibst, verarbeiten wir deine Angaben, um die Anfrage zu beantworten (Art. 6 Abs. 1 lit. b bzw. f DSGVO), und löschen sie, wenn sie nicht mehr gebraucht werden und keine Aufbewahrungspflicht besteht. Eingehende E-Mails an luminaxdigital.com verarbeitet Google Workspace (Google Ireland Ltd.) als Auftragsverarbeiter.</p>
+<h2>Widerruf über das Formular</h2>
+<p>Wenn du über „Vertrag widerrufen“ einen Widerruf erklärst, verarbeiten wir Name, E-Mail-Adresse, Bestellnummer, Kaufdatum, deine freiwillige Nachricht und den Zeitpunkt des Eingangs, um dir den Eingang zu bestätigen, den Vertrag zuzuordnen und die Erstattung zu veranlassen (Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit § 356a BGB). Das Formular nimmt unser Server bei der Contabo GmbH in Deutschland entgegen (apps.luminaxdigital.com); die Bestätigung per E-Mail verschickt Resend, Inc. (USA) als Auftragsverarbeiter, abgesichert über das EU-US Data Privacy Framework und Standardvertragsklauseln. Wir bewahren den Widerruf zur Dokumentation bis zum Ablauf der gesetzlichen Verjährungsfrist auf (in der Regel 3 Jahre ab Jahresende).</p>
 <h2>Deine Rechte</h2>
 <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO) sowie das Recht, dich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, etwa bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.</p>
 
@@ -377,8 +407,9 @@ const privacy = `<h1>Datenschutzerklärung</h1>
 <p class="meta">Last updated: ${date}. The German version above is binding.</p>
 <p>Controller: ${OWNER.name} (${OWNER.trade}), ${OWNER.street}, ${OWNER.city}, Germany, ${mail}.</p>
 <p>The website sets no cookies, uses no analytics or advertising and loads nothing from other servers. It runs on a server of Contabo GmbH (Germany) and is delivered through Cloudflare, Inc., which process technically necessary data such as IP address, time, requested address and browser identifier to deliver the site and fend off attacks (Art. 6(1)(f) GDPR), under data processing agreements; Cloudflare transfers are covered by the EU-US Data Privacy Framework and standard contractual clauses. Download and source links lead to GitHub, Inc. (USA); your browser only connects to GitHub when you click them.</p>
-<p>The Cropwell app sends nothing to the internet: no account, no telemetry, no update check. It captures the screen only when you start a capture, uses the optional “System &amp; App Protection Override” permission only for Auto-Scroll, recognises text on your Mac with Apple's Vision framework, and stores captures only where you choose, plus an optional history of the last 50 captures in your Application Support folder.</p>
-<p>If you email us, we use your details to answer (Art. 6(1)(b) or (f) GDPR); incoming email is processed by Google Workspace (Google Ireland Ltd.). You have the rights under Art. 15 to 21 GDPR and may complain to a data protection authority.</p>
+<p>Cropwell's free features send nothing to the internet: no account, no telemetry, no update check. Capture, OCR, redaction, translation and alt text run on your Mac with Apple's frameworks (macOS may download translation languages from Apple once). Camera and microphone are used only when you turn them on for a recording. Captures, history and the Pro library stay in the folder you choose or in Application Support, or in iCloud Drive if you turn that on.</p>
+<p>Cropwell Pro connects only when you trigger it. Purchase and payment are handled by Dodo Payments as merchant of record; we receive name, email, order data and license key (Art. 6(1)(b) GDPR). Activating a key sends the key and your Mac's name to Dodo Payments, then a check about once a week. A share link uploads that one file, compressed and with metadata stripped, to our server cropwell-share.luminaxdigital.com at Contabo GmbH in Germany (via Cloudflare), with an optional title and password hash; the server checks your key with Dodo Payments and keeps a key hash and your IP address in memory only for quotas and abuse protection. The file is deleted after 1 hour, 24 hours or at most 3 days, as you choose, is not backed up, and can be viewed by anyone with the link. “Send to” passes content only to services you set up yourself (Slack, webhooks, GitHub, Linear, Mail); their privacy policies apply.</p>
+<p>If you email us, we use your details to answer (Art. 6(1)(b) or (f) GDPR); incoming email is processed by Google Workspace (Google Ireland Ltd.). If you withdraw with the form, we process name, email, order number, purchase date, optional message and time of receipt (Art. 6(1)(c) GDPR with § 356a BGB); Resend, Inc. (USA) sends the confirmation. You have the rights under Art. 15 to 21 GDPR and may complain to a data protection authority.</p>
 </div>`
 
 const legal = (title, body, path) => {
@@ -395,11 +426,26 @@ write("", page(T.en))
 write("de", page(T.de))
 write("impressum", legal("Impressum", imprint, "/impressum/"))
 write("datenschutz", legal("Datenschutz", privacy, "/datenschutz/"))
+const LT = legalTexts({ OWNER, HOST, UPDATED })
+write("lizenz", legal("Lizenzbedingungen", LT.license, "/lizenz/"))
+write("widerrufsbelehrung", legal("Widerrufsbelehrung", LT.withdrawInfo, "/widerrufsbelehrung/"))
+write("widerruf", legal("Vertrag widerrufen", LT.withdrawForm, "/widerruf/"))
+write("widerruf/danke", legal("Widerruf eingegangen", LT.withdrawThanks, "/widerruf/danke/"))
+write("widerruf/fehler", legal("Widerruf nicht gesendet", LT.withdrawError, "/widerruf/fehler/"))
+const proCtx = { head, nav, footer, DMG, esc }
+write("pro", proPage({ ...T.en, ...PRO_T.en }, proCtx))
+write("de/pro", proPage({ ...T.de, ...PRO_T.de }, proCtx))
+write("pro/thanks", `${head(T.en, { title: PRO_T.en.thanksTitle, desc: "Thank you for buying Cropwell Pro.", path: "/pro/thanks/", alternates: false })}
+${nav({ ...T.en, other: "/de/pro/" }, false)}
+<main class="band hero"><div class="wrap">${PRO_T.en.thanks}<p lang="de" class="small gap">Danke! Dein Lizenzschlüssel kommt per E-Mail von Dodo Payments. In Cropwell unter <b>Einstellungen › Cropwell Pro</b> einfügen. Ein Schlüssel gilt für 2 Macs.</p><div class="btns center"><a class="btn primary" href="${DMG}">${T.en.dl}</a></div></div></main>
+${footer(T.en)}`)
 writeFileSync(join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${URL_}/sitemap.xml\n`)
 writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>${URL_}/</loc><lastmod>${UPDATED}</lastmod></url>
 <url><loc>${URL_}/de/</loc><lastmod>${UPDATED}</lastmod></url>
+<url><loc>${URL_}/pro/</loc><lastmod>${UPDATED}</lastmod></url>
+<url><loc>${URL_}/de/pro/</loc><lastmod>${UPDATED}</lastmod></url>
 </urlset>
 `)
 writeFileSync(join(OUT, "404.html"), `${head(T.en, { title: "Not found – Cropwell", desc: "Page not found.", path: "/404", alternates: false })}

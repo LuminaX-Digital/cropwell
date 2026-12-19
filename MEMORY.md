@@ -36,17 +36,21 @@
 - Deployed on the founder's OK: Coolify app `cropwell-site` (4w9fe8b4giv1ndcpqvqlphwd), Cloudflare A record (proxied).
 - Card on apps.luminaxdigital.com live since 2026-12-19 (luminax-apps-site commit 1ba28e9, `TOOLS` in `src/data/site.ts`, mark `public/marks/cropwell.svg`).
 
-## 2026-12-19 – Cropwell Pro built (not released, not committed)
-- Founder asked for all 8 Pro features; cloud files must be heavily compressed and deleted after max. 3 days.
-- Public side (uncommitted): `AddOns.swift` hook layer, hooks in AppDelegate/Output/Canvas/Editor/QuickPreview/
-  Recorder (clicks list, microphone, add-on windows in the video)/Settings (`SettingsPane.addOn`)/SelfTest/Marketing,
-  camera+mic usage strings and entitlements in build.sh, README "Free and Pro".
-- Pro side lives in `~/Documents/Builds/cropwell-pro` (see its MEMORY.md). Self-test with Pro passes (mockups,
-  redaction 3 hits on the sample, guide PDF/HTML/MD, share upload+delete against the local server, OCR, zoom video).
+## 2026-12-19 – Cropwell Pro launched (founder: "mach alles", price 24 € approved)
+- Public hooks committed (ec9aa41). Pro code in private repo LuminaX-Digital/cropwell-pro (see its MEMORY.md).
+- Dodo: live product `pdt_0NuRVicbwIKYxyaqORaoe` (entitlement `ent_0NuRViOhyMuZnPuDwAH7b`, 2 activations, €24 incl. tax),
+  test product `pdt_0NuRVglHQoxBw3KsL8kz0`. Checkout link in `website/pro.mjs`, redirect to /pro/thanks/.
+  Owner key (5 activations, customer hello@luminaxdigital.com) in `~/.config/luminax/cropwell-pro-owner-key`.
+- Share server live: https://cropwell-share.luminaxdigital.com (Coolify `cropwell-share` tj5m21crb6wsdzruuylc9wam,
+  named volume → not in restic, which only backs up /opt, /data/coolify, /etc, /root …). Live upload/delete test passed.
+- Website: /pro/, /de/pro/, /pro/thanks/, /lizenz/, /widerrufsbelehrung/, /widerruf/ (posts to
+  apps.luminaxdigital.com/api/widerruf, product key `cropwell`, luminax-apps-site 335404a), new Datenschutz, footer links,
+  CSP form-action allows apps.luminaxdigital.com.
+- Release 1.2.0 (official build with Pro, notarized) on GitHub.
 
 ## Open
-- Pro launch needs the founder's OK: private repo `LuminaX-Digital/cropwell-pro`, Dodo product + price, share server
-  deploy (Coolify + DNS `cropwell-share`), backups exclude for `/data`, website `/pro/` + Datenschutz/AGB/Widerruf, release 1.2.0.
+- Hand-test Pro: guide recording with real clicks, camera bubble, microphone, Translation language download, iCloud library,
+  a real Dodo checkout (live) end to end.
 - Hand-test live: overlay mouse/keys, scrolling capture + Auto-Scroll, shortcut recorder, drag-out, recording HUD
   and click rings, drop on menu bar icon, Open With.
 - Ideas: Homebrew cask. (Mic/webcam, translate and cloud links are now Pro.)
