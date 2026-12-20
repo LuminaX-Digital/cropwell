@@ -56,7 +56,7 @@ final class OnboardingModel: ObservableObject {
     var capture: () -> Void = {}
 
     func go(_ s: OnboardingStep) {
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { step = s }
+        withAnimation(.easeInOut(duration: 0.28)) { step = s }
         if s != .celebrate { Onboarding.remember(s) }
     }
 }
@@ -112,17 +112,14 @@ struct OnboardingView: View {
                 case .celebrate: celebrate
                 }
             }
-            .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                    removal: .move(edge: .leading).combined(with: .opacity)))
+            .id(model.step)
+            .transition(.opacity)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
             dots.padding(.bottom, 18)
         }
         .frame(width: 560, height: 520)
-        .background(
-            LinearGradient(colors: [Color(red: 0.49, green: 0.36, blue: 1).opacity(0.16), .clear, Color(red: 1, green: 0.31, blue: 0.55).opacity(0.10)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-        )
+        .background(TourBackground())
         .onAppear { perms.refresh(); perms.startPolling() }
     }
 
@@ -131,26 +128,30 @@ struct OnboardingView: View {
             ForEach(0..<4) { i in
                 Capsule()
                     .fill(i == model.step.rawValue ? Color.accentColor : Color.secondary.opacity(0.3))
-                    .frame(width: i == model.step.rawValue ? 22 : 7, height: 7)
+                    .frame(width: i == model.step.rawValue ? 20 : 6, height: 6)
             }
         }
-        .animation(.spring(response: 0.4), value: model.step)
+        .animation(.easeInOut(duration: 0.25), value: model.step)
     }
 
     // 1 · Welcome
     private var welcome: some View {
         VStack(spacing: 18) {
-            FloatingIcon().padding(.top, 44)
-            Text(L("Welcome to Cropwell", "Willkommen bei Cropwell")).font(.system(size: 30, weight: .bold))
+            FloatingIcon().padding(.top, 40)
+            Text(L("Welcome to Cropwell", "Willkommen bei Cropwell")).font(.system(size: 30, weight: .bold, design: .rounded))
             Text(L("Screenshots for Mac, with everything built in. Let's set it up and take your first one: it takes a minute.",
                    "Screenshots für den Mac, alles schon eingebaut. Wir richten es kurz ein und machen deinen ersten: dauert eine Minute."))
-                .multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 400)
-            VStack(alignment: .leading, spacing: 10) {
+                .multilineTextAlignment(.center).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 400)
+            VStack(alignment: .leading, spacing: 12) {
                 feature("viewfinder", L("Area, window, scrolling and full screen", "Bereich, Fenster, scrollend und ganzer Bildschirm"))
                 feature("pencil.tip.crop.circle", L("Arrows, steps, blur and backgrounds", "Pfeile, Schritte, Unschärfe und Hintergründe"))
                 feature("lock.shield", L("No account. Nothing leaves your Mac.", "Kein Konto. Nichts verlässt deinen Mac."))
             }
-            .padding(.top, 6)
+            .padding(.vertical, 16).padding(.horizontal, 20)
+            .frame(maxWidth: 400, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.background.opacity(0.55)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Color.primary.opacity(0.07)))
+            .padding(.top, 4)
             Spacer()
             Button { model.go(.permission) } label: { Text(L("Get Started", "Los geht's")).frame(width: 200) }
                 .controlSize(.large).buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
@@ -199,10 +200,10 @@ struct OnboardingView: View {
                     .foregroundStyle(LinearGradient(colors: [.purple, .blue], startPoint: .topLeading, endPoint: .bottomTrailing))
             }
             .frame(width: 140, height: 140)
-            Text(L("Take your first screenshot", "Mach deinen ersten Screenshot")).font(.system(size: 26, weight: .bold))
+            Text(L("Take your first screenshot", "Mach deinen ersten Screenshot")).font(.system(size: 26, weight: .bold, design: .rounded))
             Text(L("Press the shortcut, then drag over anything, even this window.",
                    "Drück das Kürzel und zieh einen Rahmen über irgendetwas, auch über dieses Fenster."))
-                .multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 400)
+                .multilineTextAlignment(.center).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 400)
             KeyCaps(text: Prefs.shared.hotKey(for: .area)?.label ?? "⇧⌘2")
             Spacer()
             Button { model.capture() } label: {
@@ -222,11 +223,11 @@ struct OnboardingView: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: 64))
                 .foregroundStyle(.white, LinearGradient(colors: [.pink, .purple], startPoint: .top, endPoint: .bottom))
-                .symbolEffect(.bounce, value: model.step)
-            Text(L("Your first screenshot!", "Dein erster Screenshot!")).font(.system(size: 28, weight: .bold))
+                .symbolEffect(.bounce, options: .nonRepeating, value: model.step)
+            Text(L("Your first screenshot!", "Dein erster Screenshot!")).font(.system(size: 28, weight: .bold, design: .rounded))
             Text(L("Click the preview at the bottom of the screen to mark it up, copy it, or drag it straight into any app.",
                    "Klick auf die Vorschau unten am Bildschirm, um ihn zu bearbeiten oder zu kopieren, oder zieh ihn direkt in eine App."))
-                .multilineTextAlignment(.center).foregroundStyle(.secondary).frame(maxWidth: 420)
+                .multilineTextAlignment(.center).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 420)
             VStack(alignment: .leading, spacing: 10) {
                 tip(Prefs.shared.hotKey(for: .scrolling)?.label ?? "⇧⌘7", L("Scrolling capture for long pages", "Scrollende Aufnahme für lange Seiten"))
                 tip(Prefs.shared.hotKey(for: .text)?.label ?? "⇧⌘8", L("Copy text from anything on screen", "Text von allem auf dem Bildschirm kopieren"))
@@ -250,7 +251,9 @@ struct OnboardingView: View {
 
     private func feature(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.title3).foregroundStyle(Color.accentColor).frame(width: 28)
+            Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.accentColor)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(Color.accentColor.opacity(0.12)))
             Text(text)
         }
     }
@@ -273,37 +276,54 @@ struct OnboardingView: View {
     }
 }
 
-/// The app icon, gently floating.
+/// The app icon with a very slow, small float. The animation only touches the icon (never the text around it).
 private struct FloatingIcon: View {
-    @State private var up = false
     var body: some View {
-        Image(nsImage: NSApp.applicationIconImage)
+        let icon = Image(nsImage: NSApp.applicationIconImage)
             .resizable().frame(width: 96, height: 96)
-            .shadow(color: .purple.opacity(0.35), radius: 18, y: 10)
-            .offset(y: up ? -6 : 4)
-            .rotationEffect(.degrees(up ? -3 : 2))
-            .onAppear {
-                guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
-                withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { up = true }
-            }
+            .shadow(color: .purple.opacity(0.3), radius: 16, y: 8)
+        if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            icon
+        } else {
+            icon.phaseAnimator([false, true]) { v, up in
+                v.offset(y: up ? -3 : 3)
+            } animation: { _ in .easeInOut(duration: 3) }
+        }
     }
 }
 
-/// Soft rings that pulse outwards, inviting the first capture.
+/// Soft rings that pulse outwards behind the capture icon. Drawn from a clock, so nothing else animates with them.
 private struct PulseRing: View {
-    @State private var go = false
     var body: some View {
         ZStack {
-            ForEach(0..<3) { i in
-                Circle()
-                    .stroke(LinearGradient(colors: [.purple, .pink], startPoint: .top, endPoint: .bottom), lineWidth: 2)
-                    .scaleEffect(go ? 1.15 : 0.55)
-                    .opacity(go ? 0 : 0.7)
-                    .animation(.easeOut(duration: 2.2).repeatForever(autoreverses: false).delay(Double(i) * 0.7), value: go)
+            if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                TimelineView(.animation) { t in
+                    let time = t.date.timeIntervalSinceReferenceDate
+                    ZStack {
+                        ForEach(0..<3) { i in
+                            let p = (time / 3 + Double(i) / 3).truncatingRemainder(dividingBy: 1)
+                            Circle()
+                                .stroke(LinearGradient(colors: [.purple, .pink], startPoint: .top, endPoint: .bottom), lineWidth: 1.5)
+                                .scaleEffect(0.6 + 0.55 * p)
+                                .opacity(0.55 * (1 - p))
+                        }
+                    }
+                }
             }
             Circle().fill(Color.accentColor.opacity(0.12)).frame(width: 96, height: 96)
         }
-        .onAppear { if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion { go = true } }
+    }
+}
+
+/// Calm background: two soft colour glows that stay where they are.
+private struct TourBackground: View {
+    var body: some View {
+        ZStack {
+            Color(nsColor: .windowBackgroundColor)
+            RadialGradient(colors: [Color(red: 0.49, green: 0.36, blue: 1).opacity(0.22), .clear], center: .topLeading, startRadius: 0, endRadius: 420)
+            RadialGradient(colors: [Color(red: 1, green: 0.31, blue: 0.55).opacity(0.14), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 420)
+        }
+        .ignoresSafeArea()
     }
 }
 
@@ -330,7 +350,7 @@ private struct KeyCaps: View {
         var out: [String] = []
         var rest = ""
         for ch in text {
-            if "⌃⌥⇧⌘".contains(ch) { out.append(String(ch)) } else { rest.append(ch) }
+            if "⌃⌥⇧⌘✦".contains(ch) { out.append(String(ch)) } else { rest.append(ch) }
         }
         if !rest.isEmpty { out.append(rest) }
         return out
